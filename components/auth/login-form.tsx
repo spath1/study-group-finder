@@ -1,18 +1,6 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GraduationCap, Mail, Lock } from "lucide-react";
@@ -30,8 +18,16 @@ export function LoginForm({
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createClient();
-    setIsLoading(true);
     setError(null);
+
+    // Validate GMU email
+    if (!email.endsWith("@gmu.edu")) {
+      setError("Email must be a valid GMU email (ex: student@gmu.edu)");
+      return; // stop login if invalid
+    }
+
+    setIsLoading(true);
+
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -39,7 +35,6 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-
       router.push("/sessions");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
@@ -51,8 +46,8 @@ export function LoginForm({
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-primary-10"
       style={{ fontFamily: 'Inter, system-ui, sans-serif' }} {...props}>
-      <div className="w-full max-w-md"> 
-        
+      <div className="w-full max-w-md">
+
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4 shadow-lg">
@@ -79,7 +74,7 @@ export function LoginForm({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@university.edu"
+                  placeholder="student@gmu.edu"
                   className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
                   required
                 />
@@ -91,7 +86,7 @@ export function LoginForm({
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" /> 
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <input
                   id="password"
                   type="password"
@@ -104,21 +99,26 @@ export function LoginForm({
               </div>
             </div>
 
-            {/* Forgot Password Link */ }
+            {/* Forgot Password Link */}
             <div className="flex justify-end mb-4">
               <a href="#" className="text-sm text-primary hover:underline">
                 Forgot password?
               </a>
             </div>
-          </form>
 
-          {/* Login Button */}
+            {/* Error Message */}
+            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+
+            {/* Login Button */}
             <button
               type="submit"
-              className="w-full bg-primary text-primary-foreground py-3 rounded-xl hover:bg-primary/90 transition-colors shadow-md"
+              disabled={isLoading}
+              className={`w-full py-3 rounded-xl shadow-md transition-colors ${isLoading ? "bg-gray-400 cursor-not-allowed" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
             >
-              Sign In
+              {isLoading ? "Signing In..." : "Sign In"}
             </button>
+
+          </form>
         </div>
 
       </div>
