@@ -15,9 +15,9 @@ export function SignUpForm({
   const [major, setMajor] = useState("");
   const [courseFields, setCourseFields] = useState<string[]>(['']);
   const [password, setPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
   const [bio, setBio] = useState("");
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -45,14 +45,28 @@ export function SignUpForm({
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     const supabase = createClient();
-    setIsLoading(true);
     setError(null);
+
+    // Validate GMU email
+    if (!email.endsWith("@gmu.edu")) {
+      setError("Email must be a valid GMU email (ex: student@gmu.edu)");
+      return; 
+    }
+
+    // Courses should be at least 1
+    if (courseFields.length === 0 || courseFields.some(course => course.trim() === '')) {
+      setError("Please enter at least one valid course");
+      return;
+    }
 
     if (password !== repeatPassword) {
       setError("Passwords do not match");
-      setIsLoading(false);
       return;
     }
+
+    
+
+    setIsLoading(true);
 
     try {
       const { error } = await supabase.auth.signUp({
