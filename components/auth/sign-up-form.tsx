@@ -50,7 +50,7 @@ export function SignUpForm({
     // Validate GMU email
     if (!email.endsWith("@gmu.edu")) {
       setError("Email must be a valid GMU email (ex: student@gmu.edu)");
-      return; 
+      return;
     }
 
     // Courses should be at least 1
@@ -64,16 +64,42 @@ export function SignUpForm({
       return;
     }
 
-    
-
     setIsLoading(true);
 
     try {
+
+      let profilePictureUrl: string | null = null; // default to null if no file
+
+      // Creating public link for profile picture and storing in Supabase bucket 
+      if (profilePicture) {
+        const fileExt = profilePicture.name.split(".").pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+
+        // Upload the file to the "avatars" bucket in Supabase Storage -> change?
+        const { data, error: uploadError } = await supabase
+          .storage
+          .from("avatars")        //need to create this bucket in Supabase dashboard
+          .upload(fileName, profilePicture);
+
+        profilePictureUrl = supabase
+          .storage
+          .from("avatars")
+          .getPublicUrl(fileName)
+          .data.publicUrl;
+      }
+
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/protected`,
+          data: {
+            fullName,
+            major,
+            currentCourses: courseFields,
+            bio,
+            profilePictureUrl, 
+          }
         },
       });
       if (error) throw error;
