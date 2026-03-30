@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { GraduationCap, Mail, Lock, User, BookOpen, Plus, X, FileText } from "lucide-react";
+import { GraduationCap, Mail, Lock, User, BookOpen, Plus, X, FileText, Upload } from "lucide-react";
 
 export function SignUpForm({
   className,
@@ -16,6 +16,7 @@ export function SignUpForm({
   const [courseFields, setCourseFields] = useState<string[]>(['']);
   const [password, setPassword] = useState("");
   const [bio, setBio] = useState("");
+  const [profilePicture, setProfilePicture] = useState<File | null>(null);
   const [repeatPassword, setRepeatPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,6 +30,16 @@ export function SignUpForm({
   const removeCourseField = (index: number) => {
     const newFields = courseFields.filter((_, i) => i !== index);
     setCourseFields(newFields);
+  };
+
+  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfilePicture(file);
+  };
+
+  const removeProfilePicture = () => {
+    setProfilePicture(null);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -183,7 +194,7 @@ export function SignUpForm({
             {/* Password Field */}
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
-                Password
+                Password *
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -202,7 +213,7 @@ export function SignUpForm({
             {/* Repeat Password Field */}
             <div>
               <label htmlFor="repeatPassword" className="block text-sm font-medium text-foreground mb-2">
-                Repeat Password
+                Repeat Password *
               </label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -221,7 +232,7 @@ export function SignUpForm({
             {/* Bio Field */}
             <div>
               <label htmlFor="bio" className="block text-sm font-medium text-foreground mb-2">
-                Bio
+                Bio *
               </label>
               <div className="relative">
                 <FileText className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
@@ -232,8 +243,43 @@ export function SignUpForm({
                   placeholder="Tell us about yourself..."
                   className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none"
                   rows={4}
+                  required
                 />
               </div>
+            </div>
+
+            {/* Profile Picture Upload (Optional) */}
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Profile Picture (Optional)
+              </label>
+
+              {!profilePicture ? (
+                <label
+                  htmlFor="profile-picture-upload"
+                  className="flex flex-col items-center justify-center border-2 border-dashed border-border rounded-xl p-6 cursor-pointer hover:border-primary/50 transition-colors"
+                >
+                  <Upload className="w-8 h-8 text-muted-foreground mb-2" />
+                  <span className="text-sm text-foreground mb-1">
+                    <span className="text-primary font-medium">Click to upload</span> or drag and drop
+                  </span>
+                  <input
+                    type="file"
+                    id="profile-picture-upload"
+                    className="hidden"
+                    accept="image/*"
+                    onChange={handleProfilePictureChange}
+                  />
+                </label>
+              ) : (
+                <button
+                  type="button"
+                  onClick={removeProfilePicture}
+                  className="w-full border-2 border-dashed border-primary rounded-xl p-6 text-center hover:bg-primary/10 transition-colors"
+                >
+                  File uploaded, click here to remove
+                </button>
+              )}
             </div>
 
             {/* Error Message */}
