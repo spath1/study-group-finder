@@ -6,11 +6,8 @@ export default function AuthLayout({
     children: React.ReactNode;
 }) {
     return (
-        <main className="min-h-screen flex flex-col items-center justify-center gap-6 p-5">
+        <main className="h-screen flex flex-col items-center justify-center gap-6 p-5 bg-primary-10">
             {children}
-            <Link href="/" className="text-sm underline underline-offset-4 text-muted-foreground hover:text-foreground transition-colors">
-                Take me home
-            </Link>
         </main>
     );
 }

@@ -1,4 +1,6 @@
 import { Navbar } from "@/components/navbar";
+import "../../styles/index.css";
+
 
 export default function MainLayout({
   children,
