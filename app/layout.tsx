@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+<<<<<<< HEAD
 import '../styles/index.css';
+=======
+import "../styles/index.css";
+>>>>>>> main
 
 const defaultUrl = process.env.VERCEL_URL
   ? `https://${process.env.VERCEL_URL}`

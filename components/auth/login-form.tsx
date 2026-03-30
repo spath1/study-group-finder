@@ -46,8 +46,13 @@ export function LoginForm({
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-primary-10"
       style={{ fontFamily: 'Inter, system-ui, sans-serif' }} {...props}>
+<<<<<<< HEAD
       <div className="w-full max-w-md">
 
+=======
+      <div className="w-full max-w-md"> 
+        
+>>>>>>> main
         {/* Logo and Title */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4 shadow-lg">
@@ -74,7 +79,11 @@ export function LoginForm({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+<<<<<<< HEAD
                   placeholder="student@gmu.edu"
+=======
+                  placeholder="student@university.edu"
+>>>>>>> main
                   className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
                   required
                 />
@@ -86,7 +95,11 @@ export function LoginForm({
                 Password
               </label>
               <div className="relative">
+<<<<<<< HEAD
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+=======
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" /> 
+>>>>>>> main
                 <input
                   id="password"
                   type="password"
@@ -99,7 +112,11 @@ export function LoginForm({
               </div>
             </div>
 
+<<<<<<< HEAD
             {/* Forgot Password Link */}
+=======
+            {/* Forgot Password Link */ }
+>>>>>>> main
             <div className="flex justify-end mb-4">
               <a href="#" className="text-sm text-primary hover:underline">
                 Forgot password?
@@ -119,6 +136,17 @@ export function LoginForm({
             </button>
 
           </form>
+<<<<<<< HEAD
+=======
+
+          {/* Login Button */}
+            <button
+              type="submit"
+              className="w-full bg-primary text-primary-foreground py-3 rounded-xl hover:bg-primary/90 transition-colors shadow-md"
+            >
+              Sign In
+            </button>
+>>>>>>> main
         </div>
 
       </div>
