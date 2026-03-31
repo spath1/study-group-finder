@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "../ui/button";
 import { LogoutButton } from "./logout-button";
+import { ProfileButton } from "./profile-button";
 
 export async function AuthButton() {
   const supabase = await createClient();
@@ -15,6 +16,7 @@ export async function AuthButton() {
     <div className="flex items-center gap-4">
       {user.email}
       <LogoutButton />
+      <ProfileButton />
     </div>
   ) : (
     <div className="flex gap-2">
