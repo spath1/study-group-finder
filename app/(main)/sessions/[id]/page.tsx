@@ -6,8 +6,10 @@ interface SessionDetailsPageProps {
   };
 }
 
-export default function SessionDetailsPage({
+export default async function SessionDetailsPage({
   params,
 }: SessionDetailsPageProps) {
-  return <SessionDetails sessionId={params.id} />;
+  const { id } = await params;
+
+  return <SessionDetails sessionId={id} />;
 }
