@@ -27,6 +27,8 @@ export function CreateSessionForm() {
       type,
       location,
       host: "Carmela",
+      creatorName: "Carmela",
+      creatorId: "123",
       attendees: 1,
       maxAttendees: 15,
     };
