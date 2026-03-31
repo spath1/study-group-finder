@@ -7,6 +7,7 @@ type Session = {
   id: string;
   title: string;
   course: string;
+  description?: string;
   type: "online" | "in-person";
   host: string;
   date: string;
@@ -14,6 +15,8 @@ type Session = {
   location: string;
   attendees: number;
   maxAttendees?: number;
+  creatorId?: string;
+  creatorName?: string;
 };
 
 const defaultSessions: Session[] = [
@@ -64,12 +67,19 @@ export function SessionsDashboard() {
   const [selectedTime, setSelectedTime] = useState("");
 
   useEffect(() => {
-    const storedSessions = JSON.parse(
-      localStorage.getItem("studySessions") || "[]"
-    );
+    try {
+      const storedSessions = JSON.parse(
+        localStorage.getItem("studySessions") || "[]"
+      ) as Session[];
 
-    if (storedSessions.length > 0) {
-      setSessions([...defaultSessions, ...storedSessions]);
+      if (storedSessions.length > 0) {
+        setSessions([...defaultSessions, ...storedSessions]);
+      } else {
+        setSessions(defaultSessions);
+      }
+    } catch (error) {
+      console.error("Failed to load sessions:", error);
+      setSessions(defaultSessions);
     }
   }, []);
 
