@@ -11,22 +11,38 @@ export function CreateSessionForm() {
   const [type, setType] = useState("in-person");
   const [location, setLocation] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
 
-    const newSession = {
-      title,
-      course,
-      description,
-      date,
-      time,
-      type,
-      location,
-    };
-
-    console.log("Creating session:", newSession);
-    alert("Session created (mock)");
+  const newSession = {
+    id: Date.now().toString(),
+    title,
+    course,
+    description,
+    date,
+    time,
+    type,
+    location,
+    host: "Carmela",
+    attendees: 1,
+    maxAttendees: 15,
   };
+
+  const existingSessions = JSON.parse(
+    localStorage.getItem("studySessions") || "[]"
+  );
+
+  localStorage.setItem(
+    "studySessions",
+    JSON.stringify([...existingSessions, newSession])
+  );
+
+  router.push("/sessions");
+};
+
+const handleCancel = () => {
+  router.push("/sessions");
+};
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
