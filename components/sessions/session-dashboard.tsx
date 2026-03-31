@@ -12,7 +12,7 @@ const studySessions = [
     course: "CS 310",
     type: "in-person" as const,
     host: "Student A",
-    date: "2026-03-19",
+    date: "2026-03-31",
     time: "14:00",
     location: "Fenwick Room 305",
     attendees: 3,
@@ -24,11 +24,23 @@ const studySessions = [
     course: "MATH 125",
     type: "online" as const,
     host: "Student B",
-    date: "2026-03-20",
+    date: "2026-04-01",
     time: "18:30",
     location: "Zoom Link",
     attendees: 8,
     maxAttendees: 20,
+  },
+  {
+    id: "3",
+    title: "General Study Session",
+    course: "General session",
+    type: "in-person" as const,
+    host: "Student C",
+    date: "2026-04-02",
+    time: "10:00",
+    location: "Johnson Center",
+    attendees: 5,
+    maxAttendees: 12,
   },
 ];
 
@@ -40,6 +52,7 @@ export function SessionsDashboard() {
   const filteredSessions = studySessions.filter((session) => {
     const matchesCourse =
       !selectedCourse || session.course.includes(selectedCourse);
+
     const matchesType =
       !selectedType || session.type === selectedType;
 
@@ -116,6 +129,47 @@ export function SessionsDashboard() {
             <option value="evening">Evening (6 PM - 12 AM)</option>
           </select>
         </div>
+
+        {(selectedCourse || selectedType || selectedTime) && (
+          <div className="flex gap-2 mt-4 pt-4 border-t border-border flex-wrap">
+            <span className="text-sm text-muted-foreground">
+              Active filters:
+            </span>
+
+            {selectedCourse && (
+              <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">
+                {selectedCourse}
+              </span>
+            )}
+
+            {selectedType && (
+              <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">
+                {selectedType === "online" ? "Online" : "In-Person"}
+              </span>
+            )}
+
+            {selectedTime && (
+              <span className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full">
+                {selectedTime === "morning"
+                  ? "Morning (6 AM - 12 PM)"
+                  : selectedTime === "afternoon"
+                    ? "Afternoon (12 PM - 6 PM)"
+                    : "Evening (6 PM - 12 AM)"}
+              </span>
+            )}
+
+            <button
+              onClick={() => {
+                setSelectedCourse("");
+                setSelectedType("");
+                setSelectedTime("");
+              }}
+              className="text-sm text-muted-foreground hover:text-foreground underline"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
