@@ -15,6 +15,8 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
     location: "Fenwick Library Room 305",
     creatorName: "Carmela",
     creatorId: "123",
+    attendees: 8,
+    maxAttendees: 15,
   };
 
   const currentUserId = "123";
@@ -64,12 +66,16 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">Date</h3>
+            <h3 className="text-sm font-medium text-foreground mb-2">
+              Date
+            </h3>
             <p className="text-muted-foreground">{session.date}</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">Time</h3>
+            <h3 className="text-sm font-medium text-foreground mb-2">
+              Time
+            </h3>
             <p className="text-muted-foreground">{session.time}</p>
           </div>
 
@@ -88,13 +94,22 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
             </h3>
             <p className="text-muted-foreground">{session.location}</p>
           </div>
-        </div>
 
-        <div>
-          <h3 className="text-sm font-medium text-foreground mb-2">
-            Created By
-          </h3>
-          <p className="text-muted-foreground">{session.creatorName}</p>
+          <div>
+            <h3 className="text-sm font-medium text-foreground mb-2">
+              Created By
+            </h3>
+            <p className="text-muted-foreground">{session.creatorName}</p>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-medium text-foreground mb-2">
+              Attendance
+            </h3>
+            <p className="text-muted-foreground">
+              {session.attendees} / {session.maxAttendees} attending
+            </p>
+          </div>
         </div>
 
         <div className="flex gap-4 pt-6 border-t border-border">
