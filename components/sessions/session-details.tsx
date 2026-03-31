@@ -3,7 +3,6 @@ interface SessionDetailsProps {
 }
 
 export function SessionDetails({ sessionId }: SessionDetailsProps) {
-  // TEMP mock data (replace later with Supabase)
   const session = {
     id: sessionId,
     title: "Midterm Prep - Data Structures",
@@ -18,13 +17,27 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
     creatorId: "123",
   };
 
-  const currentUserId = "123"; // replace later with auth
+  const currentUserId = "123";
   const isCreator = session.creatorId === currentUserId;
+
+  const handleEdit = () => {
+    console.log("Edit session", session.id);
+  };
+
+  const handleDelete = () => {
+    console.log("Delete session", session.id);
+  };
+
+  const handleRSVP = () => {
+    console.log("RSVP to session", session.id);
+  };
+
+  const handleLeave = () => {
+    console.log("Leave session", session.id);
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      
-      {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-semibold text-foreground mb-2">
           Session Details
@@ -34,42 +47,29 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
         </p>
       </div>
 
-      {/* Card */}
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm space-y-6">
-        
-        {/* Title + Course */}
         <div>
           <h2 className="text-2xl font-semibold text-foreground">
             {session.title}
           </h2>
-          <p className="text-muted-foreground mt-1">
-            {session.course}
-          </p>
+          <p className="text-muted-foreground mt-1">{session.course}</p>
         </div>
 
-        {/* Description */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-2">
             Description
           </h3>
-          <p className="text-muted-foreground">
-            {session.description}
-          </p>
+          <p className="text-muted-foreground">{session.description}</p>
         </div>
 
-        {/* Date + Time */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">
-              Date
-            </h3>
+            <h3 className="text-sm font-medium text-foreground mb-2">Date</h3>
             <p className="text-muted-foreground">{session.date}</p>
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">
-              Time
-            </h3>
+            <h3 className="text-sm font-medium text-foreground mb-2">Time</h3>
             <p className="text-muted-foreground">{session.time}</p>
           </div>
 
@@ -84,43 +84,51 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
 
           <div>
             <h3 className="text-sm font-medium text-foreground mb-2">
-              {session.sessionType === "in-person"
-                ? "Location"
-                : "Meeting Link"}
+              {session.sessionType === "in-person" ? "Location" : "Meeting Link"}
             </h3>
-            <p className="text-muted-foreground">
-              {session.location}
-            </p>
+            <p className="text-muted-foreground">{session.location}</p>
           </div>
         </div>
 
-        {/* Creator */}
         <div>
           <h3 className="text-sm font-medium text-foreground mb-2">
             Created By
           </h3>
-          <p className="text-muted-foreground">
-            {session.creatorName}
-          </p>
+          <p className="text-muted-foreground">{session.creatorName}</p>
         </div>
 
-        {/* Actions */}
         <div className="flex gap-4 pt-6 border-t border-border">
           {isCreator ? (
             <>
-              <button className="flex-1 px-6 py-3 border border-border rounded-lg hover:bg-muted">
+              <button
+                type="button"
+                onClick={handleEdit}
+                className="flex-1 px-6 py-3 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
+              >
                 Edit Session
               </button>
-              <button className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md"
+              >
                 Delete Session
               </button>
             </>
           ) : (
             <>
-              <button className="flex-1 px-6 py-3 border border-border rounded-lg hover:bg-muted">
+              <button
+                type="button"
+                onClick={handleLeave}
+                className="flex-1 px-6 py-3 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
+              >
                 Leave Session
               </button>
-              <button className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
+              <button
+                type="button"
+                onClick={handleRSVP}
+                className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md"
+              >
                 RSVP
               </button>
             </>
