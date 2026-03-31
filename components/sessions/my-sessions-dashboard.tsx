@@ -7,11 +7,12 @@ type Session = {
   id: string;
   title: string;
   course: string;
-  type: "online" | "in-person";
-  host: string;
+  description?: string;
   date: string;
   time: string;
+  type: "online" | "in-person";
   location: string;
+  host: string;
   attendees: number;
   maxAttendees?: number;
   creatorId?: string;
@@ -23,15 +24,20 @@ export function MySessionsDashboard() {
   const currentUserId = "123";
 
   useEffect(() => {
-    const storedSessions = JSON.parse(
-      localStorage.getItem("studySessions") || "[]"
-    );
+    try {
+      const storedSessions = JSON.parse(
+        localStorage.getItem("studySessions") || "[]"
+      ) as Session[];
 
-    const mySessions = storedSessions.filter(
-      (session: Session) => session.creatorId === currentUserId
-    );
+      const mySessions = storedSessions.filter(
+        (session) => session.creatorId === currentUserId
+      );
 
-    setSessions(mySessions);
+      setSessions(mySessions);
+    } catch (error) {
+      console.error("Failed to load my sessions:", error);
+      setSessions([]);
+    }
   }, []);
 
   return (
@@ -54,7 +60,11 @@ export function MySessionsDashboard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sessions.map((session) => (
-            <SessionCard key={session.id} session={session} showRSVP={false} />
+            <SessionCard
+              key={session.id}
+              session={session}
+              showRSVP={false}
+            />
           ))}
         </div>
       )}
