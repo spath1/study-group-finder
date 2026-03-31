@@ -1,5 +1,5 @@
-import { SessionsDashboard } from "@/components/sessions/session-dashboard";
+import { MySessionsDashboard } from "@/components/sessions/my-sessions-dashboard";
 
-export default function SessionsPage() {
-  return <SessionsDashboard />;
+export default function MySessionsPage() {
+  return <MySessionsDashboard />;
 }
