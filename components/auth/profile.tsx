@@ -6,6 +6,9 @@ import React from "react";
 export function ProfilePage() {
 
     const [isEditing, setIsEditing] = React.useState(false);
+    const [isChangingPassword, setIsChangingPassword] = React.useState(false);
+
+
     //Test user data - replace with real data from Supabase
     const currentUser = {
         name: "John Doe",
@@ -18,11 +21,27 @@ export function ProfilePage() {
     };
 
     const [bio, setBio] = React.useState(currentUser.bio);
-    
+    const [passwords, setPasswords] = React.useState({
+        new: "",
+        confirm: ""
+    });
+
     const handleSaveBio = () => {
         //Call to Supabase, temporary local edit
         currentUser.bio = bio;
         setIsEditing(false);
+    }
+
+    const handlePasswordChange = () => {
+        if (passwords.new !== passwords.confirm) {
+            alert("New password and confirmation do not match!");
+            return;
+        }
+
+        // Call Supabase to update password
+        console.log("Password changed:", passwords);
+        setIsChangingPassword(false);
+        setPasswords({ new: "", confirm: "" });
     }
 
     return (
@@ -154,11 +173,55 @@ export function ProfilePage() {
                         <h3 className="text-xl font-semibold text-foreground mb-4">
                             Account Settings
                         </h3>
-                        <div className="space-y-3">
-                            <button className="w-full text-left px-4 py-3 border border-border rounded-lg hover:bg-muted transition-colors">
+
+                        {/* Change Password Section */}
+                        {!isChangingPassword ? (
+                            <button
+                                onClick={() => setIsChangingPassword(true)}
+                                className="w-full text-left px-4 py-3 border border-border rounded-lg hover:bg-muted transition-colors"
+                            >
                                 Change Password
                             </button>
-                        </div>
+                        ) : (
+                            <div className="space-y-3">
+                                <input
+                                    type="password"
+                                    placeholder="New Password"
+                                    value={passwords.new}
+                                    onChange={(e) =>
+                                        setPasswords({ ...passwords, new: e.target.value })
+                                    }
+                                    className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                />
+                                <input
+                                    type="password"
+                                    placeholder="Confirm New Password"
+                                    value={passwords.confirm}
+                                    onChange={(e) =>
+                                        setPasswords({ ...passwords, confirm: e.target.value })
+                                    }
+                                    className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                                />
+
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => {
+                                            setIsChangingPassword(false);
+                                            setPasswords({new: "", confirm: "" });
+                                        }}
+                                        className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-muted transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handlePasswordChange}
+                                        className="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
