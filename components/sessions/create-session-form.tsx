@@ -1,8 +1,6 @@
 "use client";
 
-import { useActionState, useState, startTransition } from "react";
-import { useRouter } from "next/navigation";
-import { useFormStatus } from "react-dom";
+import { useActionState } from "react";
 import { createSession, CreateSessionState } from "@/app/actions";
 
 const initialState: CreateSessionState = {
@@ -12,21 +10,20 @@ const initialState: CreateSessionState = {
     description: "",
     date: "",
     time: "",
-    type: "in-person" as "in-person" | "online",
+    type: "in-person",
     location: "",
   },
   errors: {} as Record<string, string>,
 }
 
 export function CreateSessionForm(props: { courses: [{ id: string, course_code: string }] }) {
-  const router = useRouter();
-
   const [state, formAction] = useActionState(createSession, initialState);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {JSON.stringify(state)}
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm">
+        {/* might want to remove noValidate eventually but makes it easier to see the custom err messages */}
         <form action={formAction} className="space-y-6" noValidate>
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
@@ -132,7 +129,6 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
               name="location"
               type="text"
               defaultValue={state.inputs?.location}
-              // value={location}
               placeholder={
                 state.inputs?.type === "in-person"
                   ? "e.g., Fenwick Library Room 305"
