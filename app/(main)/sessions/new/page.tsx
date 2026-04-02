@@ -1,6 +1,13 @@
-import { CreateSessionForm } from "@/components/sessions/create-session-form";
+"use server";
 
-export default function NewSessionPage() {
+import { CreateSessionForm } from "@/components/sessions/create-session-form";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function NewSessionPage() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("courses").select("id, course_code");
+  console.log(data, error);
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -9,7 +16,7 @@ export default function NewSessionPage() {
           Organize a study session for your course
         </p>
       </div>
-      <CreateSessionForm />
+      <CreateSessionForm courses={data as any} />
     </div>
   );
 }
