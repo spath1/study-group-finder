@@ -60,7 +60,7 @@ const defaultSessions: Session[] = [
 
 const courses = ["CS 310", "CS 262", "MATH 125", "General session"];
 
-export function SessionsDashboard() {
+export function SessionsDashboard(props: { courses: any[], sessions: any[] }) {
   const [sessions, setSessions] = useState<Session[]>(defaultSessions);
   const [selectedCourse, setSelectedCourse] = useState("");
   const [selectedType, setSelectedType] = useState("");
