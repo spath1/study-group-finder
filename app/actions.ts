@@ -6,11 +6,15 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type CreateSessionState = {
+    // we send the inputs back to the client because we don't want the form to reset if it fails validation
     inputs: z.infer<typeof createSessionSchema>
+
+    // errors mapped from input to error message
     errors: Record<string, string>
 };
 
 export async function createSession(_prevState: CreateSessionState, formData: FormData): Promise<CreateSessionState> {
+    // holy zod magic
     const inputs = {
         title: formData.get("title") as z.infer<typeof createSessionSchema.shape.title>,
         course_id: formData.get("course_id") as z.infer<typeof createSessionSchema.shape.course_id>,

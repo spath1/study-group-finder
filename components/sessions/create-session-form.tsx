@@ -20,8 +20,10 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
   const [state, formAction] = useActionState(createSession, initialState);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {JSON.stringify(state)}
+    < div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" >
+      <b>form state: </b>{JSON.stringify(state)}
+      <br />
+      <br />
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm">
         {/* might want to remove noValidate eventually but makes it easier to see the custom err messages */}
         <form action={formAction} className="space-y-6" noValidate>
@@ -137,6 +139,7 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
               className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               required
             />
+            <p className="text-red-500 text-sm mt-1">{state.errors?.location}</p>
           </div>
 
           <div className="flex gap-4 pt-6 border-t border-border">
