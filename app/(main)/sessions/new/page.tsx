@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 export default async function NewSessionPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.from("courses").select("id, course_code");
-  console.log(data, error);
 
   return (
     <div className="flex flex-col gap-6">

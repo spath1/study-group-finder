@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { createSessionSchema } from "../lib/schemas";
 import z from "zod";
 import { redirect } from "next/navigation";
@@ -26,7 +25,7 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
     if (!validatedFields.success) {
         const errors: Record<string, string> = {};
         for (const issue of validatedFields.error.issues) {
-            const field = String(issue.path[0]);
+            const field = issue.path[0].toString();
             errors[field] = issue.message;
         }
         return { inputs, errors };
@@ -44,6 +43,7 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
         title: validatedFields.data.title,
         description: validatedFields.data.description,
         session_date: validatedFields.data.date,
+        // TODO: the form only has a field for one time so we need to split it into start and end time
         start_time: validatedFields.data.time,
         end_time: "20:00",
         location: validatedFields.data.location,
