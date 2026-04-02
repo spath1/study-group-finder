@@ -33,18 +33,28 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
     }
 
     const supabase = await createClient();
+    const { data: authData, error: authError } = await supabase.auth.getClaims();
+    if (authError || !authData) {
+        redirect("/auth/login");
+        return { inputs, errors: {} }
+    }
+
     const { error } = await supabase.from("study_sessions").insert({
         course_id: validatedFields.data.course_id,
-        title: "Some session",
-        description: "long description here",
-        session_date: "2024-12-31",
-        start_time: "18:00",
+        title: validatedFields.data.title,
+        description: validatedFields.data.description,
+        session_date: validatedFields.data.date,
+        start_time: validatedFields.data.time,
         end_time: "20:00",
-        location: "Library Room 101",
+        location: validatedFields.data.location,
+        created_by: authData.claims.sub
     })
 
-    console.log(error);
-    //revalidatePath("/sessions");
-    //  redirect("/sessions");
+    if (error) {
+        // TODO: handle this err, idk how yet
+        return { inputs, errors: {} };
+    }
+
+    redirect("/sessions");
     return { inputs, errors: {} };
 }
