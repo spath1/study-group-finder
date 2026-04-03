@@ -67,6 +67,11 @@ export function SignUpForm({
       return;
     }
 
+    // Check if email is in professor list
+    if (validProfessorEmails.includes(email)) {
+      setIsProfessor(true);
+    }
+
     // Courses should be at least 1
     if (courseFields.length === 0 || courseFields.some(course => course.trim() === '')) {
       setError("Please enter at least one valid course");
@@ -112,6 +117,7 @@ export function SignUpForm({
             major,
             currentCourses: courseFields,
             bio,
+            isProfessor,
             profilePictureUrl, 
           }
         },
@@ -201,7 +207,6 @@ export function SignUpForm({
             </div>
 
             {/* Current Courses Field */}
-
             <div>
               <label htmlFor="currentCourses" className="block text-sm font-medium text-foreground mb-2">
                 Current Courses *
