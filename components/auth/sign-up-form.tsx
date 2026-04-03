@@ -93,18 +93,19 @@ export function SignUpForm({
       if (profilePicture) {
         const fileExt = profilePicture.name.split(".").pop();
         const fileName = `${Date.now()}.${fileExt}`;
+        const filePath = `profile-pictures/${fileName}`;
 
-        // Upload the file to the "avatars" bucket in Supabase Storage -> change?
+        // Upload the file to the "profile-picture" bucket in Supabase Storage 
         const { data, error: uploadError } = await supabase
           .storage
-          .from("avatars")        //need to create this bucket in Supabase dashboard
-          .upload(fileName, profilePicture);
+          .from("profile-picture")       
+          .upload(filePath, profilePicture);
 
-        profilePictureUrl = supabase
+        /*profilePictureUrl = supabase
           .storage
-          .from("avatars")
+          .from("profile-picture")
           .getPublicUrl(fileName)
-          .data.publicUrl;
+          .data.publicUrl;*/
       }
 
       const { error } = await supabase.auth.signUp({
