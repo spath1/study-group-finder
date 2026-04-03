@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { SessionCard } from "@/components/sessions/session-card";
 
 type Session = {
@@ -19,76 +19,63 @@ type Session = {
   creatorName?: string;
 };
 
-const defaultSessions: Session[] = [
-  {
-    id: "1",
-    title: "Midterm Prep - Data Structures",
-    course: "CS 310",
-    type: "in-person",
-    host: "Student A",
-    date: "2026-03-31",
-    time: "14:00",
-    location: "Fenwick Room 305",
-    attendees: 3,
-    maxAttendees: 15,
-  },
-  {
-    id: "2",
-    title: "Discrete Math Review",
-    course: "MATH 125",
-    type: "online",
-    host: "Student B",
-    date: "2026-04-01",
-    time: "18:30",
-    location: "Zoom Link",
-    attendees: 8,
-    maxAttendees: 20,
-  },
-  {
-    id: "3",
-    title: "General Study Session",
-    course: "General session",
-    type: "in-person",
-    host: "Student C",
-    date: "2026-04-02",
-    time: "10:00",
-    location: "Johnson Center",
-    attendees: 5,
-    maxAttendees: 12,
-  },
-];
+type DbCourse = {
+  id: string;
+  course_code: string;
+};
 
-const courses = ["CS 310", "CS 262", "MATH 125", "General session"];
+type DbSession = {
+  id: string;
+  title: string;
+  course_id: string;
+  description?: string | null;
+  location: string;
+  session_date: string;
+  start_time: string;
+  end_time?: string | null;
+  max_capacity?: number | null;
+  created_by?: string | null;
+};
 
-export function SessionsDashboard(props: { courses: any[], sessions: any[] }) {
-  const [sessions, setSessions] = useState<Session[]>(defaultSessions);
+export function SessionsDashboard({
+  courses = [],
+  sessions = [],
+}: {
+  courses: DbCourse[];
+  sessions: DbSession[];
+}) {
   const [selectedCourse, setSelectedCourse] = useState("");
   const [selectedType, setSelectedType] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
 
-  useEffect(() => {
-    try {
-      const storedSessions = JSON.parse(
-        localStorage.getItem("studySessions") || "[]"
-      ) as Session[];
+  const mappedSessions: Session[] = useMemo(() => {
+    return sessions.map((session) => {
+      const matchedCourse = courses.find(
+        (course) => course.id === session.course_id
+      );
 
-      if (storedSessions.length > 0) {
-        setSessions([...defaultSessions, ...storedSessions]);
-      } else {
-        setSessions(defaultSessions);
-      }
-    } catch (error) {
-      console.error("Failed to load sessions:", error);
-      setSessions(defaultSessions);
-    }
-  }, []);
+      return {
+        id: session.id,
+        title: session.title,
+        course: matchedCourse ? matchedCourse.course_code : "Unknown",
+        description: session.description ?? undefined,
+        type: "in-person",
+        host: "Unknown",
+        date: session.session_date,
+        time: session.start_time.slice(0, 5),
+        location: session.location,
+        attendees: 0,
+        maxAttendees: session.max_capacity ?? undefined,
+        creatorId: session.created_by ?? undefined,
+      };
+    });
+  }, [sessions, courses]);
 
-  const filteredSessions = sessions.filter((session) => {
+  const filteredSessions = mappedSessions.filter((session) => {
     const matchesCourse =
       !selectedCourse || session.course.includes(selectedCourse);
 
-    const matchesType =
-      !selectedType || session.type === selectedType;
+    const matchesType = !selectedType || session.type === selectedType;
 
     let matchesTime = true;
 
@@ -140,8 +127,8 @@ export function SessionsDashboard(props: { courses: any[], sessions: any[] }) {
           >
             <option value="">All Courses</option>
             {courses.map((course) => (
-              <option key={course} value={course}>
-                {course}
+              <option key={course.id} value={course.course_code}>
+                {course.course_code}
               </option>
             ))}
           </select>
@@ -169,15 +156,17 @@ export function SessionsDashboard(props: { courses: any[], sessions: any[] }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredSessions.map((session) => (
-          <SessionCard
-            key={session.id}
-            session={session}
-            onRSVP={handleRSVP}
-          />
-        ))}
-      </div>
+      {filteredSessions.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredSessions.map((session) => (
+            <SessionCard
+              key={session.id}
+              session={session}
+              onRSVP={handleRSVP}
+            />
+          ))}
+        </div>
+      )}
 
       {filteredSessions.length === 0 && (
         <div className="text-center py-12">
