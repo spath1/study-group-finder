@@ -8,8 +8,7 @@ export function ProfilePage() {
     const [isEditing, setIsEditing] = React.useState(false);
     const [isChangingPassword, setIsChangingPassword] = React.useState(false);
 
-
-    //Test user data - replace with real data from Supabase
+    //Test user data - replace with real data from Supabase -> call directly in elements or create object for user?
     const currentUser = {
         name: "John Doe",
         email: "jdoe@gmu.edu",
