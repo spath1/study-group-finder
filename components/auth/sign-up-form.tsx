@@ -18,10 +18,24 @@ export function SignUpForm({
   const [repeatPassword, setRepeatPassword] = useState("");
   const [bio, setBio] = useState("");
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [isProfessor, setIsProfessor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
+  //List of valid professor emails
+  const validProfessorEmails = [
+    "shvetha@gmu.edu",
+    "iavramo2@gmu.edu",
+    "kandrea@gmu.edu",
+    "hmughal2@gmu.edu",
+    "pideng@gmu.edu",
+    "witani2@gmu.edu",
+    "rpettit@gmu.edu",
+    "krusselc@gmu.edu",
+    "azaman6@gmu.edu",
+    "yzhong@gmu.edu",
+  ];
 
   const addCourseField = () => {
     setCourseFields([...courseFields, '']);
@@ -51,6 +65,11 @@ export function SignUpForm({
     if (!email.endsWith("@gmu.edu")) {
       setError("Email must be a valid GMU email (ex: student@gmu.edu)");
       return;
+    }
+
+    // Check if email is in professor list
+    if (validProfessorEmails.includes(email)) {
+      setIsProfessor(true);
     }
 
     // Courses should be at least 1
@@ -98,6 +117,7 @@ export function SignUpForm({
             major,
             currentCourses: courseFields,
             bio,
+            isProfessor,
             profilePictureUrl, 
           }
         },
@@ -187,7 +207,6 @@ export function SignUpForm({
             </div>
 
             {/* Current Courses Field */}
-
             <div>
               <label htmlFor="currentCourses" className="block text-sm font-medium text-foreground mb-2">
                 Current Courses *
