@@ -17,14 +17,26 @@ interface Session {
 interface SessionCardProps {
   session: Session;
   showRSVP?: boolean;
+  onRSVP?: (id: string) => void;
 }
 
 export function SessionCard({
   session,
   showRSVP = true,
+  onRSVP,
 }: SessionCardProps) {
+  const handleRSVP = () => {
+    if (onRSVP) {
+      onRSVP(session.id);
+    } else {
+      console.log("RSVP clicked for session:", session.id);
+    }
+  };
+
   return (
     <div className="bg-white rounded-xl border border-border p-6 hover:shadow-lg transition-shadow">
+      
+      {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
           <h3 className="text-lg font-semibold text-foreground mb-1">
@@ -46,6 +58,7 @@ export function SessionCard({
         </div>
       </div>
 
+      {/* Host */}
       <p className="text-sm text-muted-foreground mb-4">
         Hosted by{" "}
         <span className="text-foreground font-medium">
@@ -53,6 +66,7 @@ export function SessionCard({
         </span>
       </p>
 
+      {/* Details */}
       <div className="space-y-2 mb-4">
         <div className="flex items-center gap-2 text-sm text-foreground">
           <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -83,14 +97,22 @@ export function SessionCard({
           <Users className="w-4 h-4 text-muted-foreground" />
           <span>
             {session.attendees}
-            {session.maxAttendees ? ` / ${session.maxAttendees}` : ""} attendees
+            {session.maxAttendees
+              ? ` / ${session.maxAttendees}`
+              : ""}{" "}
+            attendees
           </span>
         </div>
       </div>
 
+      {/* Actions */}
       <div className="flex gap-2 pt-4 border-t border-border">
         {showRSVP && (
-          <button className="flex-1 bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/80 transition-colors">
+          <button
+            type="button"
+            onClick={handleRSVP}
+            className="flex-1 bg-accent text-accent-foreground py-2 rounded-lg hover:bg-accent/80 transition-colors"
+          >
             RSVP
           </button>
         )}
