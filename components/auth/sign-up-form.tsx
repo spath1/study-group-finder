@@ -18,10 +18,24 @@ export function SignUpForm({
   const [repeatPassword, setRepeatPassword] = useState("");
   const [bio, setBio] = useState("");
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
+  const [isProfessor, setIsProfessor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
+  //List of valid professor emails
+  const validProfessorEmails = [
+    "shvetha@gmu.edu",
+    "iavramo2@gmu.edu",
+    "kandrea@gmu.edu",
+    "hmughal2@gmu.edu",
+    "pideng@gmu.edu",
+    "witani2@gmu.edu",
+    "rpettit@gmu.edu",
+    "krusselc@gmu.edu",
+    "azaman6@gmu.edu",
+    "yzhong@gmu.edu",
+  ];
 
   const addCourseField = () => {
     setCourseFields([...courseFields, '']);
