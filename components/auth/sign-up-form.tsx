@@ -88,31 +88,6 @@ export function SignUpForm({
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
-          data: {
-            fullName,
-            major,
-            currentCourses: courseFields,
-            bio,
-            isProfessor,
-            profilePicture: null,  // Temporary
-          }
-        },
-      });
-      if (error) throw error;
-
-      // Sign in to authenticate
-      const { data: sessionData, error: sessionError } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (sessionError) throw sessionError;
-
       //let profilePictureUrl: string | null = null; // default to null if no file
       //let filePath: string | null = null;
       let publicUrl: string | null = null;
@@ -153,14 +128,8 @@ export function SignUpForm({
           .getPublicUrl(fileName)
           .data.publicUrl;*/
       }
-      // Update user metadata with profile picture URL
-      await supabase.auth.updateUser({
-        data: {
-          profilePicture: publicUrl || null, // Store the public URL or null if no picture
-        },
-      });
 
-      /*const { error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -175,7 +144,7 @@ export function SignUpForm({
           }
         },
       });
-      if (error) throw error;*/
+      if (error) throw error;
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
