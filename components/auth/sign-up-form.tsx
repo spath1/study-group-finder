@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GraduationCap, Mail, Lock, User, BookOpen, Plus, X, FileText, Upload } from "lucide-react";
+import { profile } from "console";
 
 export function SignUpForm({
   className,
@@ -87,13 +88,14 @@ export function SignUpForm({
 
     try {
 
-      let profilePictureUrl: string | null = null; // default to null if no file
+      //let profilePictureUrl: string | null = null; // default to null if no file
+      let filePath: string | null = null;
 
       // Creating public link for profile picture and storing in Supabase bucket 
       if (profilePicture) {
         const fileExt = profilePicture.name.split(".").pop();
         const fileName = `${Date.now()}.${fileExt}`;
-        const filePath = `profile-pictures/${fileName}`;
+        filePath = `profile-pictures/${fileName}`;
 
         // Upload the file to the "profile-picture" bucket in Supabase Storage 
         const { data, error: uploadError } = await supabase
@@ -119,7 +121,7 @@ export function SignUpForm({
             currentCourses: courseFields,
             bio,
             isProfessor,
-            profilePictureUrl, 
+            profilePicture: filePath, 
           }
         },
       });
