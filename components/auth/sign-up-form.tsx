@@ -26,6 +26,7 @@ export function SignUpForm({
 
   //List of valid professor emails
   const validProfessorEmails = [
+    "jkhural@gmu.edu", // testing purposes
     "shvetha@gmu.edu",
     "iavramo2@gmu.edu",
     "kandrea@gmu.edu",
