@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { GraduationCap, Mail, Lock, User, BookOpen, Plus, X, FileText, Upload } from "lucide-react";
+import { profile } from "console";
 
 export function SignUpForm({
   className,
@@ -25,6 +26,7 @@ export function SignUpForm({
 
   //List of valid professor emails
   const validProfessorEmails = [
+    "jkhural@gmu.edu", // testing purposes
     "shvetha@gmu.edu",
     "iavramo2@gmu.edu",
     "kandrea@gmu.edu",
@@ -86,25 +88,45 @@ export function SignUpForm({
     setIsLoading(true);
 
     try {
-
-      let profilePictureUrl: string | null = null; // default to null if no file
+      //let profilePictureUrl: string | null = null; // default to null if no file
+      //let filePath: string | null = null;
+      let publicUrl: string | null = null;
 
       // Creating public link for profile picture and storing in Supabase bucket 
       if (profilePicture) {
         const fileExt = profilePicture.name.split(".").pop();
         const fileName = `${Date.now()}.${fileExt}`;
+        //filePath = `profile-pictures/${fileName}`;
+        const filePath = fileName;
 
-        // Upload the file to the "avatars" bucket in Supabase Storage -> change?
+        // Upload the file to the "profile-picture" bucket in Supabase Storage 
         const { data, error: uploadError } = await supabase
           .storage
-          .from("avatars")        //need to create this bucket in Supabase dashboard
-          .upload(fileName, profilePicture);
+          .from("profile-picture")
+          .upload(filePath, profilePicture);
 
-        profilePictureUrl = supabase
+        if (uploadError) {
+          console.error("Upload failed:", uploadError);
+          setError("Failed to upload profile picture: " + uploadError.message);
+          setIsLoading(false);
+          return;
+        }
+        console.log("Upload successful:", data);
+
+        // Get public URL
+        const { data: publicUrlData } = supabase
           .storage
-          .from("avatars")
+          .from("profile-picture")
+          .getPublicUrl(filePath);
+
+        publicUrl = publicUrlData.publicUrl;
+
+
+        /*profilePictureUrl = supabase
+          .storage
+          .from("profile-picture")
           .getPublicUrl(fileName)
-          .data.publicUrl;
+          .data.publicUrl;*/
       }
 
       const { error } = await supabase.auth.signUp({
@@ -118,7 +140,7 @@ export function SignUpForm({
             currentCourses: courseFields,
             bio,
             isProfessor,
-            profilePictureUrl, 
+            profilePicture: publicUrl || null, 
           }
         },
       });
