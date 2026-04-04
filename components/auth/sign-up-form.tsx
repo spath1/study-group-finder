@@ -87,29 +87,6 @@ export function SignUpForm({
     setIsLoading(true);
 
     try {
-
-      //let profilePictureUrl: string | null = null; // default to null if no file
-      let filePath: string | null = null;
-
-      // Creating public link for profile picture and storing in Supabase bucket 
-      if (profilePicture) {
-        const fileExt = profilePicture.name.split(".").pop();
-        const fileName = `${Date.now()}.${fileExt}`;
-        filePath = `profile-pictures/${fileName}`;
-
-        // Upload the file to the "profile-picture" bucket in Supabase Storage 
-        const { data, error: uploadError } = await supabase
-          .storage
-          .from("profile-picture")       
-          .upload(filePath, profilePicture);
-
-        /*profilePictureUrl = supabase
-          .storage
-          .from("profile-picture")
-          .getPublicUrl(fileName)
-          .data.publicUrl;*/
-      }
-
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -121,11 +98,83 @@ export function SignUpForm({
             currentCourses: courseFields,
             bio,
             isProfessor,
-            profilePicture: filePath, 
+            profilePicture: null,  // Temporary
           }
         },
       });
       if (error) throw error;
+
+      // Sign in to authenticate
+      const { data: sessionData, error: sessionError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (sessionError) throw sessionError;
+
+      //let profilePictureUrl: string | null = null; // default to null if no file
+      //let filePath: string | null = null;
+      let publicUrl: string | null = null;
+
+      // Creating public link for profile picture and storing in Supabase bucket 
+      if (profilePicture) {
+        const fileExt = profilePicture.name.split(".").pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        //filePath = `profile-pictures/${fileName}`;
+        const filePath = fileName;
+
+        // Upload the file to the "profile-picture" bucket in Supabase Storage 
+        const { data, error: uploadError } = await supabase
+          .storage
+          .from("profile-picture")
+          .upload(filePath, profilePicture);
+
+        if (uploadError) {
+          console.error("Upload failed:", uploadError);
+          setError("Failed to upload profile picture: " + uploadError.message);
+          setIsLoading(false);
+          return;
+        }
+        console.log("Upload successful:", data);
+
+        // Get public URL
+        const { data: publicUrlData } = supabase
+          .storage
+          .from("profile-picture")
+          .getPublicUrl(filePath);
+
+        publicUrl = publicUrlData.publicUrl;
+
+
+        /*profilePictureUrl = supabase
+          .storage
+          .from("profile-picture")
+          .getPublicUrl(fileName)
+          .data.publicUrl;*/
+      }
+      // Update user metadata with profile picture URL
+      await supabase.auth.updateUser({
+        data: {
+          profilePicture: publicUrl || null, // Store the public URL or null if no picture
+        },
+      });
+
+      /*const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/protected`,
+          data: {
+            fullName,
+            major,
+            currentCourses: courseFields,
+            bio,
+            isProfessor,
+            profilePicture: publicUrl || null, 
+          }
+        },
+      });
+      if (error) throw error;*/
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
