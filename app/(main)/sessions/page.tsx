@@ -7,17 +7,11 @@ export default async function SessionsPage() {
   const { data: courses } = await supabase.from("courses").select("id, course_code");
 
 
+  if (!sessions || !courses) {
+    return <p>Error while loading sessions and courses</p>;
+  }
+
   return (
-    <div>
-      <b>courses from db: </b> {JSON.stringify(courses, null, 2)}
-      <br />
-      <br />
-      <b>sessions from db:</b> {JSON.stringify(sessions, null, 2)}
-      <br />
-      <br />
-      {sessions && courses ?
-        <SessionsDashboard courses={courses} sessions={sessions} /> :
-        <p>Error while loading sessions and courses</p>}
-    </div>
+    <SessionsDashboard courses={courses} sessions={sessions} />
   );
 }
