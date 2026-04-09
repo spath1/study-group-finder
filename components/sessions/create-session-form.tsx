@@ -20,10 +20,16 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
   const [state, formAction] = useActionState(createSession, initialState);
 
   return (
-    < div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" >
-      <b>form state: </b>{JSON.stringify(state)}
-      <br />
-      <br />
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-semibold text-foreground mb-2">
+          Create Study Session
+        </h1>
+        <p className="text-muted-foreground">
+          Organize a study session for your course
+        </p>
+      </div>
+      
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm">
         {/* might want to remove noValidate eventually but makes it easier to see the custom err messages */}
         <form action={formAction} className="space-y-6" noValidate>
@@ -142,13 +148,22 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
             <p className="text-red-500 text-sm mt-1">{state.errors?.location}</p>
           </div>
 
+
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              Study Materials
+            </label>
+            <input
+              type="file"
+              multiple
+              className="w-full px-4 py-3 bg-input-background border border-border rounded-lg"
+            />
+            <p className="text-muted-foreground text-sm mt-1">
+              Upload notes, slides, or review sheets.
+            </p>
+          </div>
+
           <div className="flex gap-4 pt-6 border-t border-border">
-            {/* <button
-              type="button"
-              className="flex-1 px-6 py-3 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
-            >
-              Cancel
-            </button> */}
             <button
               type="submit"
               className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md"
@@ -157,7 +172,7 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
             </button>
           </div>
         </form>
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }
