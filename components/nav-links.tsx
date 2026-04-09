@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/sessions", label: "Sessions" },
+  { href: "/sessions", label: "Dashboard" },
   { href: "/sessions/mine", label: "My Sessions" },
   { href: "/sessions/new", label: "Create Session" },
 ];
