@@ -100,7 +100,7 @@ export function MySessionsDashboard() {
               : "border border-border text-foreground hover:bg-muted"
           }`}
         >
-          Joined Sessions
+          Upcoming Sessions
         </button>
 
         <button
