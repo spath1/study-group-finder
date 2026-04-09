@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SessionCard } from "@/components/sessions/session-card";
 
 type Session = {
@@ -19,8 +19,11 @@ type Session = {
   creatorName?: string;
 };
 
+type Tab = "created" | "joined" | "past";
+
 export function MySessionsDashboard() {
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [activeTab, setActiveTab] = useState<Tab>("created");
   const currentUserId = "123";
 
   useEffect(() => {
@@ -29,16 +32,40 @@ export function MySessionsDashboard() {
         localStorage.getItem("studySessions") || "[]"
       ) as Session[];
 
-      const mySessions = storedSessions.filter(
-        (session) => session.creatorId === currentUserId
-      );
-
-      setSessions(mySessions);
+      setSessions(storedSessions);
     } catch (error) {
       console.error("Failed to load my sessions:", error);
       setSessions([]);
     }
   }, []);
+
+  const today = new Date();
+
+  const createdSessions = useMemo(
+    () => sessions.filter((session) => session.creatorId === currentUserId),
+    [sessions]
+  );
+
+  const joinedSessions = useMemo(
+    () => sessions.filter((session) => session.creatorId !== currentUserId),
+    [sessions]
+  );
+
+  const pastSessions = useMemo(
+    () =>
+      sessions.filter((session) => {
+        const sessionDate = new Date(session.date);
+        return sessionDate < today;
+      }),
+    [sessions]
+  );
+
+  const displayedSessions =
+    activeTab === "created"
+      ? createdSessions
+      : activeTab === "joined"
+        ? joinedSessions
+        : pastSessions;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -47,23 +74,61 @@ export function MySessionsDashboard() {
           My Study Sessions
         </h1>
         <p className="text-muted-foreground">
-          Sessions you created and manage
+          View sessions you created, joined, and completed
         </p>
       </div>
 
-      {sessions.length === 0 ? (
+      <div className="flex flex-wrap gap-3 mb-8 border-b border-border pb-4">
+        <button
+          type="button"
+          onClick={() => setActiveTab("created")}
+          className={`px-4 py-2 rounded-lg transition-colors ${
+            activeTab === "created"
+              ? "bg-primary text-primary-foreground"
+              : "border border-border text-foreground hover:bg-muted"
+          }`}
+        >
+          Created by Me
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("joined")}
+          className={`px-4 py-2 rounded-lg transition-colors ${
+            activeTab === "joined"
+              ? "bg-primary text-primary-foreground"
+              : "border border-border text-foreground hover:bg-muted"
+          }`}
+        >
+          Joined Sessions
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("past")}
+          className={`px-4 py-2 rounded-lg transition-colors ${
+            activeTab === "past"
+              ? "bg-primary text-primary-foreground"
+              : "border border-border text-foreground hover:bg-muted"
+          }`}
+        >
+          Past Sessions
+        </button>
+      </div>
+
+      {displayedSessions.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-muted-foreground">
-            You have not created any sessions yet.
+            No sessions found for this tab.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sessions.map((session) => (
+          {displayedSessions.map((session) => (
             <SessionCard
               key={session.id}
               session={session}
-              showRSVP={false}
+              showRSVP={activeTab !== "created"}
             />
           ))}
         </div>
