@@ -19,12 +19,15 @@ type Session = {
   creatorName?: string;
 };
 
-type Tab = "created" | "joined" | "past";
+type Tab = "created" | "upcoming" | "past";
 
-export function MySessionsDashboard() {
+export function MySessionsDashboard({
+  currentUserId,
+}: {
+  currentUserId: string;
+}) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>("created");
-  const currentUserId = "123";
 
   useEffect(() => {
     try {
@@ -43,12 +46,16 @@ export function MySessionsDashboard() {
 
   const createdSessions = useMemo(
     () => sessions.filter((session) => session.creatorId === currentUserId),
-    [sessions]
+    [sessions, currentUserId]
   );
 
-  const joinedSessions = useMemo(
-    () => sessions.filter((session) => session.creatorId !== currentUserId),
-    [sessions]
+  const upcomingSessions = useMemo(
+    () =>
+      sessions.filter((session) => {
+        const sessionDate = new Date(session.date);
+        return sessionDate >= today;
+      }),
+    [sessions, today]
   );
 
   const pastSessions = useMemo(
@@ -57,14 +64,14 @@ export function MySessionsDashboard() {
         const sessionDate = new Date(session.date);
         return sessionDate < today;
       }),
-    [sessions]
+    [sessions, today]
   );
 
   const displayedSessions =
     activeTab === "created"
       ? createdSessions
-      : activeTab === "joined"
-        ? joinedSessions
+      : activeTab === "upcoming"
+        ? upcomingSessions
         : pastSessions;
 
   return (
@@ -74,7 +81,7 @@ export function MySessionsDashboard() {
           My Study Sessions
         </h1>
         <p className="text-muted-foreground">
-          View sessions you created, joined, and completed
+          View sessions you created and track upcoming or past ones
         </p>
       </div>
 
@@ -93,14 +100,14 @@ export function MySessionsDashboard() {
 
         <button
           type="button"
-          onClick={() => setActiveTab("joined")}
+          onClick={() => setActiveTab("upcoming")}
           className={`px-4 py-2 rounded-lg transition-colors ${
-            activeTab === "joined"
+            activeTab === "upcoming"
               ? "bg-primary text-primary-foreground"
               : "border border-border text-foreground hover:bg-muted"
           }`}
         >
-          Upcoming Sessions
+          Upcoming
         </button>
 
         <button
@@ -112,7 +119,7 @@ export function MySessionsDashboard() {
               : "border border-border text-foreground hover:bg-muted"
           }`}
         >
-          Past Sessions
+          Past
         </button>
       </div>
 
