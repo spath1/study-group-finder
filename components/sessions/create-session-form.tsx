@@ -21,14 +21,6 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-semibold text-foreground mb-2">
-          Create Study Session
-        </h1>
-        <p className="text-muted-foreground">
-          Organize a study session for your course
-        </p>
-      </div>
       
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm">
         {/* might want to remove noValidate eventually but makes it easier to see the custom err messages */}
