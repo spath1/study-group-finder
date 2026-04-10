@@ -28,8 +28,11 @@ export function MySessionsDashboard({
 }) {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>("created");
+  const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
+    setToday(new Date());
+
     try {
       const storedSessions = JSON.parse(
         localStorage.getItem("studySessions") || "[]"
@@ -42,30 +45,28 @@ export function MySessionsDashboard({
     }
   }, []);
 
-  const today = new Date();
-
   const createdSessions = useMemo(
     () => sessions.filter((session) => session.creatorId === currentUserId),
     [sessions, currentUserId]
   );
 
-  const upcomingSessions = useMemo(
-    () =>
-      sessions.filter((session) => {
-        const sessionDate = new Date(session.date);
-        return sessionDate >= today;
-      }),
-    [sessions, today]
-  );
+  const upcomingSessions = useMemo(() => {
+    if (!today) return [];
 
-  const pastSessions = useMemo(
-    () =>
-      sessions.filter((session) => {
-        const sessionDate = new Date(session.date);
-        return sessionDate < today;
-      }),
-    [sessions, today]
-  );
+    return sessions.filter((session) => {
+      const sessionDate = new Date(session.date);
+      return sessionDate >= today;
+    });
+  }, [sessions, today]);
+
+  const pastSessions = useMemo(() => {
+    if (!today) return [];
+
+    return sessions.filter((session) => {
+      const sessionDate = new Date(session.date);
+      return sessionDate < today;
+    });
+  }, [sessions, today]);
 
   const displayedSessions =
     activeTab === "created"
@@ -73,6 +74,14 @@ export function MySessionsDashboard({
       : activeTab === "upcoming"
         ? upcomingSessions
         : pastSessions;
+
+  if (!today) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <p className="text-muted-foreground">Loading sessions...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
