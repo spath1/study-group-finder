@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 interface SessionDetailsProps {
   sessionId: string;
@@ -23,49 +24,43 @@ type Session = {
   maxAttendees?: number;
 };
 
-const defaultSessions: Session[] = [
-  {
-    id: "1",
-    title: "Midterm Prep - Data Structures",
-    course: "CS 310",
-    description: "We’ll review trees, graphs, and practice problems for the midterm.",
-    date: "2026-03-31",
-    time: "14:00",
-    type: "in-person",
-    location: "Fenwick Room 305",
-    host: "Student A",
-    attendees: 3,
-    maxAttendees: 15,
-    creatorId: "999",
-  },
-  {
-    id: "2",
-    title: "Discrete Math Review",
-    course: "MATH 125",
-    description: "Practice problems and review.",
-    date: "2026-04-01",
-    time: "18:30",
-    type: "online",
-    location: "Zoom Link",
-    host: "Student B",
-    attendees: 8,
-    maxAttendees: 20,
-    creatorId: "999",
-  },
-];
-
 export function SessionDetails({ sessionId }: SessionDetailsProps) {
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
-    const storedSessions = JSON.parse(
-      localStorage.getItem("studySessions") || "[]"
-    );
+    const fetchSession = async () => {
+      const supabase = createClient();
 
-    const allSessions = [...defaultSessions, ...storedSessions];
-    const foundSession = allSessions.find((s) => s.id === sessionId) || null;
+      const { data, error } = await supabase
+        .from("study_sessions")
+        .select("*")
+        .eq("id", sessionId)
+        .single();
 
-    setSession(foundSession);
+      if (error || !data) {
+        setSession(null);
+        return;
+      }
+
+      const mappedSession: Session = {
+        id: data.id,
+        title: data.title,
+        course: "Unknown",
+        description: data.description ?? undefined,
+        date: data.session_date,
+        time: data.start_time.slice(0, 5),
+        type: "in-person",
+        location: data.location,
+        host: "Unknown",
+        attendees: 0,
+        maxAttendees: data.max_capacity ?? undefined,
+        creatorId: data.created_by ?? undefined,
+      };
+
+      setSession(mappedSession);
+    };
+
+    fetchSession();
   }, [sessionId]);
 
   if (!session) {
@@ -85,17 +80,7 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
   };
 
   const handleDelete = () => {
-    const storedSessions = JSON.parse(
-      localStorage.getItem("studySessions") || "[]"
-    );
-
-    const updatedSessions = storedSessions.filter(
-      (s: Session) => s.id !== session.id
-    );
-
-    localStorage.setItem("studySessions", JSON.stringify(updatedSessions));
-    alert("Session deleted");
-    window.location.href = "/sessions";
+    alert("Delete functionality is not connected to Supabase yet.");
   };
 
   const handleRSVP = () => {
