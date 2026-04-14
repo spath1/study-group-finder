@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { Calendar, Clock, MapPin, Video, Users, Eye } from "lucide-react";
+import { Calendar, Clock, MapPin, Users, Eye } from "lucide-react";
 
 interface Session {
   id: string;
   title: string;
   course: string;
-  type: "online" | "in-person";
   host: string;
   date: string;
   time: string;
+  endTime?: string;
   location: string;
   attendees: number;
   maxAttendees?: number;
@@ -28,8 +28,6 @@ export function SessionCard({
   const handleRSVP = () => {
     if (onRSVP) {
       onRSVP(session.id);
-    } else {
-      console.log("RSVP clicked for session:", session.id);
     }
   };
 
@@ -45,16 +43,6 @@ export function SessionCard({
           <p className="text-sm text-primary font-medium">
             {session.course}
           </p>
-        </div>
-
-        <div
-          className={`px-3 py-1 rounded-full text-xs font-medium ${
-            session.type === "online"
-              ? "bg-accent/30 text-accent-foreground"
-              : "bg-primary/10 text-primary"
-          }`}
-        >
-          {session.type === "online" ? "Online" : "In-Person"}
         </div>
       </div>
 
@@ -81,15 +69,14 @@ export function SessionCard({
 
         <div className="flex items-center gap-2 text-sm text-foreground">
           <Clock className="w-4 h-4 text-muted-foreground" />
-          <span>{session.time}</span>
+          <span>
+            {session.time}
+            {session.endTime ? ` - ${session.endTime}` : ""}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-foreground">
-          {session.type === "online" ? (
-            <Video className="w-4 h-4 text-muted-foreground" />
-          ) : (
-            <MapPin className="w-4 h-4 text-muted-foreground" />
-          )}
+          <MapPin className="w-4 h-4 text-muted-foreground" />
           <span className="truncate">{session.location}</span>
         </div>
 
@@ -107,7 +94,7 @@ export function SessionCard({
 
       {/* Actions */}
       <div className="flex gap-2 pt-4 border-t border-border">
-        {showRSVP && (
+        {showRSVP && onRSVP && (
           <button
             type="button"
             onClick={handleRSVP}

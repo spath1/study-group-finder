@@ -1,40 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { rsvpToSession } from "@/app/actions";
 import { SessionCard } from "@/components/sessions/session-card";
-
-type Session = {
-  id: string;
-  title: string;
-  course: string;
-  description?: string;
-  type: "online" | "in-person";
-  host: string;
-  date: string;
-  time: string;
-  location: string;
-  attendees: number;
-  maxAttendees?: number;
-  creatorId?: string;
-  creatorName?: string;
-};
+import { DisplaySession, JoinedSessionRow, mapSession } from "@/lib/session-mapper";
 
 type DbCourse = {
   id: string;
   course_code: string;
-};
-
-type DbSession = {
-  id: string;
-  title: string;
-  course_id: string;
-  description?: string | null;
-  location: string;
-  session_date: string;
-  start_time: string;
-  end_time?: string | null;
-  max_capacity?: number | null;
-  created_by?: string | null;
 };
 
 export function SessionsDashboard({
@@ -42,40 +16,21 @@ export function SessionsDashboard({
   sessions = [],
 }: {
   courses: DbCourse[];
-  sessions: DbSession[];
+  sessions: JoinedSessionRow[];
 }) {
+  const router = useRouter();
   const [selectedCourse, setSelectedCourse] = useState("");
-  const [selectedType, setSelectedType] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const mappedSessions: Session[] = useMemo(() => {
-    return sessions.map((session) => {
-      const matchedCourse = courses.find(
-        (course) => course.id === session.course_id
-      );
-
-      return {
-        id: session.id,
-        title: session.title,
-        course: matchedCourse ? matchedCourse.course_code : "Unknown",
-        description: session.description ?? undefined,
-        type: "in-person",
-        host: "Unknown",
-        date: session.session_date,
-        time: session.start_time.slice(0, 5),
-        location: session.location,
-        attendees: 0,
-        maxAttendees: session.max_capacity ?? undefined,
-        creatorId: session.created_by ?? undefined,
-      };
-    });
-  }, [sessions, courses]);
+  const mappedSessions: DisplaySession[] = useMemo(
+    () => sessions.map(mapSession),
+    [sessions]
+  );
 
   const filteredSessions = mappedSessions.filter((session) => {
     const matchesCourse =
       !selectedCourse || session.course.includes(selectedCourse);
-
-    const matchesType = !selectedType || session.type === selectedType;
 
     let matchesTime = true;
 
@@ -100,11 +55,17 @@ export function SessionsDashboard({
       }
     }
 
-    return matchesCourse && matchesType && matchesTime;
+    return matchesCourse && matchesTime;
   });
 
-  const handleRSVP = (id: string) => {
-    alert(`RSVP clicked for session ${id}`);
+  const handleRSVP = async (id: string) => {
+    setActionError(null);
+    const result = await rsvpToSession(id);
+    if (result?.error) {
+      setActionError(result.error);
+      return;
+    }
+    router.refresh();
   };
 
   return (
@@ -117,6 +78,10 @@ export function SessionsDashboard({
           Find and join study sessions with your peers
         </p>
       </div>
+
+      {actionError && (
+        <p className="text-red-500 text-sm mb-4">{actionError}</p>
+      )}
 
       <div className="bg-white rounded-xl border border-border p-6 mb-8 shadow-sm">
         <div className="flex flex-col sm:flex-row gap-4">
@@ -131,16 +96,6 @@ export function SessionsDashboard({
                 {course.course_code}
               </option>
             ))}
-          </select>
-
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value)}
-            className="flex-1 px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="">All Types</option>
-            <option value="in-person">In-Person</option>
-            <option value="online">Online</option>
           </select>
 
           <select
@@ -177,7 +132,6 @@ export function SessionsDashboard({
             type="button"
             onClick={() => {
               setSelectedCourse("");
-              setSelectedType("");
               setSelectedTime("");
             }}
             className="text-primary hover:underline"

@@ -9,14 +9,20 @@ const initialState: CreateSessionState = {
     course_id: "",
     description: "",
     date: "",
-    time: "",
-    type: "in-person",
+    start_time: "",
+    end_time: "",
     location: "",
+    max_capacity: 6,
   },
   errors: {} as Record<string, string>,
 }
 
-export function CreateSessionForm(props: { courses: [{ id: string, course_code: string }] }) {
+type CourseOption = {
+  id: string;
+  course_code: string;
+};
+
+export function CreateSessionForm(props: { courses: CourseOption[] }) {
   const [state, formAction] = useActionState(createSession, initialState);
 
   return (
@@ -25,6 +31,10 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm">
         {/* might want to remove noValidate eventually but makes it easier to see the custom err messages */}
         <form action={formAction} className="space-y-6" noValidate>
+          {state.errors?.form && (
+            <p className="text-red-500 text-sm">{state.errors.form}</p>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
               Session Title
@@ -52,6 +62,7 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
               defaultValue={state.inputs?.course_id}
               className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
             >
+              <option value="">Select a course</option>
               {props.courses.map(course => (
                 <option key={course.id} value={course.id}>{course.course_code}</option>
               ))}
@@ -90,69 +101,63 @@ export function CreateSessionForm(props: { courses: [{ id: string, course_code: 
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
-                Time
+                Start Time
               </label>
               <input
-                name="time"
+                name="start_time"
                 type="time"
-                defaultValue={state.inputs?.time}
+                defaultValue={state.inputs?.start_time}
                 className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
                 required
               />
-              <p className="text-red-500 text-sm mt-1">{state.errors?.time}</p>
+              <p className="text-red-500 text-sm mt-1">{state.errors?.start_time}</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                End Time
+              </label>
+              <input
+                name="end_time"
+                type="time"
+                defaultValue={state.inputs?.end_time}
+                className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                required
+              />
+              <p className="text-red-500 text-sm mt-1">{state.errors?.end_time}</p>
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
-              Session Type
-            </label>
-            <select
-              key={state.inputs?.type}
-              id="type"
-              name="type"
-              defaultValue={state.inputs?.type}
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-            >
-              <option value="in-person">In-Person</option>
-              <option value="online">Online</option>
-            </select>
-            <p className="text-red-500 text-sm mt-1">{state.errors?.type}</p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
-              {state.inputs?.type === "in-person" ? "Location" : "Meeting Link"}
+              Location
             </label>
             <input
               id="location"
               name="location"
               type="text"
               defaultValue={state.inputs?.location}
-              placeholder={
-                state.inputs?.type === "in-person"
-                  ? "e.g., Fenwick Library Room 305"
-                  : "e.g., Zoom link"
-              }
+              placeholder="e.g., Fenwick Library Room 305"
               className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
               required
             />
             <p className="text-red-500 text-sm mt-1">{state.errors?.location}</p>
           </div>
 
-
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">
-              Study Materials
+              Maximum Attendees
             </label>
             <input
-              type="file"
-              multiple
-              className="w-full px-4 py-3 bg-input-background border border-border rounded-lg"
+              id="max_capacity"
+              name="max_capacity"
+              type="number"
+              min="1"
+              defaultValue={state.inputs?.max_capacity}
+              className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+              required
             />
-            <p className="text-muted-foreground text-sm mt-1">
-              Upload notes, slides, or review sheets.
-            </p>
+            <p className="text-red-500 text-sm mt-1">{state.errors?.max_capacity}</p>
           </div>
 
           <div className="flex gap-4 pt-6 border-t border-border">

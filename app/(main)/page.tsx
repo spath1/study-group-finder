@@ -1,5 +1,5 @@
-import { MySessionsDashboard } from "@/components/sessions/my-sessions-dashboard";
+import { redirect } from "next/navigation";
 
 export default function MySessionsPage() {
-  return <MySessionsDashboard />;
+  redirect("/sessions");
 }

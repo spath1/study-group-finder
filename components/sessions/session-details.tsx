@@ -1,67 +1,81 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { deleteSession, leaveSession, rsvpToSession } from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
+import {
+  DisplaySession,
+  enrichSessionRows,
+  getSessionSelect,
+  JoinedSessionRow,
+  mapSession,
+} from "@/lib/session-mapper";
 
 interface SessionDetailsProps {
   sessionId: string;
 }
 
-type Session = {
-  id: string;
-  title: string;
-  course: string;
-  description?: string;
-  date: string;
-  time: string;
-  type?: "online" | "in-person";
-  sessionType?: "online" | "in-person";
-  location: string;
-  creatorName?: string;
-  creatorId?: string;
-  host?: string;
-  attendees: number;
-  maxAttendees?: number;
-};
-
 export function SessionDetails({ sessionId }: SessionDetailsProps) {
-  const [session, setSession] = useState<Session | null>(null);
+  const router = useRouter();
+  const [session, setSession] = useState<DisplaySession | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchSession = async () => {
       const supabase = createClient();
+      setIsLoading(true);
+      setErrorMessage(null);
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      setCurrentUserId(user?.id ?? null);
 
       const { data, error } = await supabase
         .from("study_sessions")
-        .select("*")
+        .select(getSessionSelect())
         .eq("id", sessionId)
         .single();
 
       if (error || !data) {
         setSession(null);
+        setIsLoading(false);
         return;
       }
 
-      const mappedSession: Session = {
-        id: data.id,
-        title: data.title,
-        course: "Unknown",
-        description: data.description ?? undefined,
-        date: data.session_date,
-        time: data.start_time.slice(0, 5),
-        type: "in-person",
-        location: data.location,
-        host: "Unknown",
-        attendees: 0,
-        maxAttendees: data.max_capacity ?? undefined,
-        creatorId: data.created_by ?? undefined,
-      };
+      const row = data as unknown as JoinedSessionRow;
+      const [{ data: profiles }, { data: rsvps }, { data: courses }] = await Promise.all([
+        row.created_by
+          ? supabase.from("profiles").select("id, full_name").eq("id", row.created_by)
+          : Promise.resolve({ data: [] }),
+        supabase.from("rsvps").select("session_id").eq("session_id", row.id),
+        row.course_id
+          ? supabase.from("courses").select("id, course_code").eq("id", row.course_id)
+          : Promise.resolve({ data: [] }),
+      ]);
 
-      setSession(mappedSession);
+      setSession(
+        mapSession(
+          enrichSessionRows([row], profiles ?? [], rsvps ?? [], courses ?? [])[0]
+        )
+      );
+      setIsLoading(false);
     };
 
     fetchSession();
   }, [sessionId]);
+
+  if (isLoading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <p className="text-muted-foreground">Loading session...</p>
+      </div>
+    );
+  }
 
   if (!session) {
     return (
@@ -71,27 +85,35 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
     );
   }
 
-  const currentUserId = "123";
-  const creatorId = session.creatorId || "999";
-  const isCreator = creatorId === currentUserId;
+  const isCreator = session.creatorId === currentUserId;
 
-  const handleEdit = () => {
-    alert(`Edit session ${session.id}`);
+  const handleDelete = async () => {
+    setErrorMessage(null);
+    const result = await deleteSession(session.id);
+    if (result?.error) {
+      setErrorMessage(result.error);
+    }
   };
 
-  const handleDelete = () => {
-    alert("Delete functionality is not connected to Supabase yet.");
+  const handleRSVP = async () => {
+    setErrorMessage(null);
+    const result = await rsvpToSession(session.id);
+    if (result?.error) {
+      setErrorMessage(result.error);
+      return;
+    }
+    router.refresh();
   };
 
-  const handleRSVP = () => {
-    alert(`RSVP to session ${session.id}`);
+  const handleLeave = async () => {
+    setErrorMessage(null);
+    const result = await leaveSession(session.id);
+    if (result?.error) {
+      setErrorMessage(result.error);
+      return;
+    }
+    router.refresh();
   };
-
-  const handleLeave = () => {
-    alert(`Leave session ${session.id}`);
-  };
-
-  const sessionMode = session.sessionType || session.type || "in-person";
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -103,6 +125,10 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
           View and manage this study session
         </p>
       </div>
+
+      {errorMessage && (
+        <p className="text-red-500 text-sm mb-4">{errorMessage}</p>
+      )}
 
       <div className="bg-white rounded-xl border border-border p-8 shadow-sm space-y-6">
         <div>
@@ -129,20 +155,14 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
 
           <div>
             <h3 className="text-sm font-medium text-foreground mb-2">Time</h3>
-            <p className="text-muted-foreground">{session.time}</p>
+            <p className="text-muted-foreground">
+              {session.time}
+              {session.endTime ? ` - ${session.endTime}` : ""}
+            </p>
           </div>
 
           <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">
-              Session Type
-            </h3>
-            <p className="text-muted-foreground capitalize">{sessionMode}</p>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-medium text-foreground mb-2">
-              {sessionMode === "in-person" ? "Location" : "Meeting Link"}
-            </h3>
+            <h3 className="text-sm font-medium text-foreground mb-2">Location</h3>
             <p className="text-muted-foreground">{session.location}</p>
           </div>
 
@@ -150,9 +170,7 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
             <h3 className="text-sm font-medium text-foreground mb-2">
               Created By
             </h3>
-            <p className="text-muted-foreground">
-              {session.creatorName || session.host || "Unknown"}
-            </p>
+            <p className="text-muted-foreground">{session.host}</p>
           </div>
 
           <div>
@@ -160,29 +178,20 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
               Attendance
             </h3>
             <p className="text-muted-foreground">
-              {session.attendees} / {session.maxAttendees || "∞"} attending
+              {session.attendees} / {session.maxAttendees || "unlimited"} attending
             </p>
           </div>
         </div>
 
         <div className="flex gap-4 pt-6 border-t border-border">
           {isCreator ? (
-            <>
-              <button
-                type="button"
-                onClick={handleEdit}
-                className="flex-1 px-6 py-3 border border-border text-foreground rounded-lg hover:bg-muted transition-colors"
-              >
-                Edit Session
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md"
-              >
-                Delete Session
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md"
+            >
+              Delete Session
+            </button>
           ) : (
             <>
               <button
