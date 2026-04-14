@@ -1,48 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { rsvpToSession } from "@/app/actions";
 import { SessionCard } from "@/components/sessions/session-card";
-
-type Session = {
-  id: string;
-  title: string;
-  course: string;
-  description?: string;
-  date: string;
-  time: string;
-  type: "online" | "in-person";
-  location: string;
-  host: string;
-  attendees: number;
-  maxAttendees?: number;
-  creatorId?: string;
-  creatorName?: string;
-};
+import { DisplaySession } from "@/lib/session-mapper";
 
 type Tab = "created" | "upcoming" | "past";
 
 export function MySessionsDashboard({
   currentUserId,
+  sessions,
 }: {
   currentUserId: string;
+  sessions: DisplaySession[];
 }) {
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<Tab>("created");
-  const [today, setToday] = useState<Date | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setToday(new Date());
-
-    try {
-      const storedSessions = JSON.parse(
-        localStorage.getItem("studySessions") || "[]"
-      ) as Session[];
-
-      setSessions(storedSessions);
-    } catch (error) {
-      console.error("Failed to load my sessions:", error);
-      setSessions([]);
-    }
+  const today = useMemo(() => {
+    const value = new Date();
+    value.setHours(0, 0, 0, 0);
+    return value;
   }, []);
 
   const createdSessions = useMemo(
@@ -50,23 +30,25 @@ export function MySessionsDashboard({
     [sessions, currentUserId]
   );
 
-  const upcomingSessions = useMemo(() => {
-    if (!today) return [];
+  const upcomingSessions = useMemo(
+    () =>
+      sessions.filter((session) => {
+        const sessionDate = new Date(session.date);
+        sessionDate.setHours(0, 0, 0, 0);
+        return sessionDate >= today;
+      }),
+    [sessions, today]
+  );
 
-    return sessions.filter((session) => {
-      const sessionDate = new Date(session.date);
-      return sessionDate >= today;
-    });
-  }, [sessions, today]);
-
-  const pastSessions = useMemo(() => {
-    if (!today) return [];
-
-    return sessions.filter((session) => {
-      const sessionDate = new Date(session.date);
-      return sessionDate < today;
-    });
-  }, [sessions, today]);
+  const pastSessions = useMemo(
+    () =>
+      sessions.filter((session) => {
+        const sessionDate = new Date(session.date);
+        sessionDate.setHours(0, 0, 0, 0);
+        return sessionDate < today;
+      }),
+    [sessions, today]
+  );
 
   const displayedSessions =
     activeTab === "created"
@@ -75,13 +57,15 @@ export function MySessionsDashboard({
         ? upcomingSessions
         : pastSessions;
 
-  if (!today) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <p className="text-muted-foreground">Loading sessions...</p>
-      </div>
-    );
-  }
+  const handleRSVP = async (id: string) => {
+    setActionError(null);
+    const result = await rsvpToSession(id);
+    if (result?.error) {
+      setActionError(result.error);
+      return;
+    }
+    router.refresh();
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -93,6 +77,10 @@ export function MySessionsDashboard({
           View sessions you created and track upcoming or past ones
         </p>
       </div>
+
+      {actionError && (
+        <p className="text-red-500 text-sm mb-4">{actionError}</p>
+      )}
 
       <div className="flex flex-wrap gap-3 mb-8 border-b border-border pb-4">
         <button
@@ -145,6 +133,7 @@ export function MySessionsDashboard({
               key={session.id}
               session={session}
               showRSVP={activeTab !== "created"}
+              onRSVP={handleRSVP}
             />
           ))}
         </div>

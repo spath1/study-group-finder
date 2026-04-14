@@ -4,43 +4,33 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { GraduationCap, Mail, Lock, User, BookOpen, Plus, X, FileText, Upload } from "lucide-react";
-import { profile } from "console";
+import {
+  GraduationCap,
+  Mail,
+  Lock,
+  User,
+  BookOpen,
+  Plus,
+  X,
+  FileText,
+  Upload,
+} from "lucide-react";
 
-export function SignUpForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [major, setMajor] = useState("");
-  const [courseFields, setCourseFields] = useState<string[]>(['']);
+  const [courseFields, setCourseFields] = useState<string[]>([""]);
   const [password, setPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
   const [bio, setBio] = useState("");
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [isProfessor, setIsProfessor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  //List of valid professor emails
-  const validProfessorEmails = [
-    "jkhural@gmu.edu", // testing purposes
-    "shvetha@gmu.edu",
-    "iavramo2@gmu.edu",
-    "kandrea@gmu.edu",
-    "hmughal2@gmu.edu",
-    "pideng@gmu.edu",
-    "witani2@gmu.edu",
-    "rpettit@gmu.edu",
-    "krusselc@gmu.edu",
-    "azaman6@gmu.edu",
-    "yzhong@gmu.edu",
-  ];
-
   const addCourseField = () => {
-    setCourseFields([...courseFields, '']);
+    setCourseFields([...courseFields, ""]);
   };
 
   const removeCourseField = (index: number) => {
@@ -48,7 +38,9 @@ export function SignUpForm({
     setCourseFields(newFields);
   };
 
-  const handleProfilePictureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleProfilePictureChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setProfilePicture(file);
@@ -63,20 +55,26 @@ export function SignUpForm({
     const supabase = createClient();
     setError(null);
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const cleanedCourses = courseFields.map((course) => course.trim());
+
     // Validate GMU email
-    if (!email.endsWith("@gmu.edu")) {
+    if (!normalizedEmail.endsWith("@gmu.edu")) {
       setError("Email must be a valid GMU email (ex: student@gmu.edu)");
       return;
     }
 
-    // Check if email is in professor list
-    if (validProfessorEmails.includes(email)) {
-      setIsProfessor(true);
+    // Courses should be at least 1
+    if (
+      cleanedCourses.length === 0 ||
+      cleanedCourses.some((course) => course === "")
+    ) {
+      setError("Please enter at least one valid course");
+      return;
     }
 
-    // Courses should be at least 1
-    if (courseFields.length === 0 || courseFields.some(course => course.trim() === '')) {
-      setError("Please enter at least one valid course");
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long");
       return;
     }
 
@@ -88,63 +86,52 @@ export function SignUpForm({
     setIsLoading(true);
 
     try {
-      //let profilePictureUrl: string | null = null; // default to null if no file
-      //let filePath: string | null = null;
       let publicUrl: string | null = null;
 
-      // Creating public link for profile picture and storing in Supabase bucket 
+      // Creating public link for profile picture and storing in Supabase bucket
       if (profilePicture) {
         const fileExt = profilePicture.name.split(".").pop();
-        const fileName = `${Date.now()}.${fileExt}`;
-        //filePath = `profile-pictures/${fileName}`;
+        const safeEmail = normalizedEmail.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const fileName = `${safeEmail}-${Date.now()}.${fileExt}`;
         const filePath = fileName;
 
-        // Upload the file to the "profile-picture" bucket in Supabase Storage 
-        const { data, error: uploadError } = await supabase
-          .storage
+        // Upload the file to the "profile-picture" bucket in Supabase Storage
+        const { error: uploadError } = await supabase.storage
           .from("profile-picture")
           .upload(filePath, profilePicture);
 
         if (uploadError) {
-          console.error("Upload failed:", uploadError);
           setError("Failed to upload profile picture: " + uploadError.message);
           setIsLoading(false);
           return;
         }
-        console.log("Upload successful:", data);
-
         // Get public URL
-        const { data: publicUrlData } = supabase
-          .storage
+        const { data: publicUrlData } = supabase.storage
           .from("profile-picture")
           .getPublicUrl(filePath);
 
         publicUrl = publicUrlData.publicUrl;
-
-
-        /*profilePictureUrl = supabase
-          .storage
-          .from("profile-picture")
-          .getPublicUrl(fileName)
-          .data.publicUrl;*/
       }
 
       const { error } = await supabase.auth.signUp({
-        email,
+        email: normalizedEmail,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${window.location.origin}/auth/confirm`,
           data: {
-            fullName,
+            full_name: fullName,
+            email: normalizedEmail,
             major,
-            currentCourses: courseFields,
+            current_courses: cleanedCourses,
             bio,
-            isProfessor,
-            profilePicture: publicUrl || null, 
-          }
+            is_professor: "student",
+            profile_picture_url: publicUrl || null,
+          },
         },
       });
+
       if (error) throw error;
+
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
@@ -154,27 +141,36 @@ export function SignUpForm({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-primary-10"
-      style={{ fontFamily: 'Inter, system-ui, sans-serif' }} {...props}>
+    <div
+      className="min-h-screen flex items-center justify-center p-4 bg-primary-10"
+      style={{ fontFamily: "Inter, system-ui, sans-serif" }}
+      {...props}
+    >
       <div className="w-full max-w-md">
-
         {/* Logo and Page title */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-primary rounded-2xl mb-4 shadow-lg">
             <GraduationCap className="w-8 h-8 text-primary-foreground" />
           </div>
-          <h1 className="text-3xl font-semibold text-foreground mb-2">Sign Up</h1>
+          <h1 className="text-3xl font-semibold text-foreground mb-2">
+            Sign Up
+          </h1>
           <p className="text-muted-foreground">Join the study community</p>
         </div>
 
         {/* Sign Up Card */}
         <div className="bg-white rounded-2xl shadow-xl p-8 border border-border">
-          <h2 className="text-2xl font-semibold text-foreground mb-6">Sign Up</h2>
+          <h2 className="text-2xl font-semibold text-foreground mb-6">
+            Sign Up
+          </h2>
 
           <form onSubmit={handleSignUp} className="space-y-5 mb-4">
             {/* Name Field */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Full Name *
               </label>
               <div className="relative">
@@ -184,7 +180,7 @@ export function SignUpForm({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="John Doe"
+                  placeholder="Your full name"
                   className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
                   required
                 />
@@ -193,7 +189,10 @@ export function SignUpForm({
 
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="email"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 University Email *
               </label>
               <div className="relative">
@@ -212,11 +211,15 @@ export function SignUpForm({
 
             {/* Major Field */}
             <div>
-              <label htmlFor="major" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="major"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Major *
               </label>
               <div className="relative">
-                <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />                <input
+                <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <input
                   id="major"
                   type="text"
                   value={major}
@@ -230,10 +233,15 @@ export function SignUpForm({
 
             {/* Current Courses Field */}
             <div>
-              <label htmlFor="currentCourses" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="currentCourses"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Current Courses *
               </label>
-              <p className="text-xs text-muted-foreground mb-3">[Subject Code] [Course Number]</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                [Subject Code] [Course Number]
+              </p>
               <div className="space-y-3">
                 {courseFields.map((course, index) => (
                   <div key={index} className="flex items-center gap-2">
@@ -268,13 +276,14 @@ export function SignUpForm({
                   Add Course
                 </button>
               </div>
-
-
             </div>
 
             {/* Password Field */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Password *
               </label>
               <div className="relative">
@@ -293,7 +302,10 @@ export function SignUpForm({
 
             {/* Repeat Password Field */}
             <div>
-              <label htmlFor="repeatPassword" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="repeatPassword"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Repeat Password *
               </label>
               <div className="relative">
@@ -312,7 +324,10 @@ export function SignUpForm({
 
             {/* Bio Field */}
             <div>
-              <label htmlFor="bio" className="block text-sm font-medium text-foreground mb-2">
+              <label
+                htmlFor="bio"
+                className="block text-sm font-medium text-foreground mb-2"
+              >
                 Bio *
               </label>
               <div className="relative">
@@ -342,7 +357,10 @@ export function SignUpForm({
                 >
                   <Upload className="w-8 h-8 text-muted-foreground mb-2" />
                   <span className="text-sm text-foreground mb-1">
-                    <span className="text-primary font-medium">Click to upload</span> or drag and drop
+                    <span className="text-primary font-medium">
+                      Click to upload
+                    </span>{" "}
+                    or drag and drop
                   </span>
                   <input
                     type="file"
@@ -370,17 +388,22 @@ export function SignUpForm({
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full py-3 rounded-xl shadow-md transition-colors ${isLoading ? "bg-gray-400 cursor-not-allowed" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
+              className={`w-full py-3 rounded-xl shadow-md transition-colors ${
+                isLoading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90"
+              }`}
             >
               {isLoading ? "Signing Up..." : "Sign Up"}
             </button>
-
           </form>
 
           {/* Log In Link */}
           <p className="text-center text-sm text-muted-foreground mt-6">
-            Already have an account?{' '}
-            <Link href="/auth/login" className="text-primary hover:underline">Log in</Link>
+            Already have an account?{" "}
+            <Link href="/auth/login" className="text-primary hover:underline">
+              Log in
+            </Link>
           </p>
         </div>
       </div>

@@ -1,4 +1,12 @@
 import { SessionsDashboard } from "@/components/sessions/session-dashboard";
+import {
+  enrichSessionRows,
+  getCourseIds,
+  getSessionIds,
+  getSessionOwnerIds,
+  getSessionSelect,
+  JoinedSessionRow,
+} from "@/lib/session-mapper";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function SessionsPage() {
@@ -7,17 +15,12 @@ export default async function SessionsPage() {
   const {
     data: sessions,
     error: sessionsError,
-  } = await supabase.from("study_sessions").select("*");
+  } = await supabase.from("study_sessions").select(getSessionSelect());
 
   const {
     data: courses,
     error: coursesError,
   } = await supabase.from("courses").select("id, course_code");
-
-  console.log("sessions:", sessions);
-  console.log("sessionsError:", sessionsError);
-  console.log("courses:", courses);
-  console.log("coursesError:", coursesError);
 
   if (sessionsError || coursesError) {
     return (
@@ -28,10 +31,41 @@ export default async function SessionsPage() {
     );
   }
 
+  const sessionRows = (sessions ?? []) as unknown as JoinedSessionRow[];
+  const ownerIds = getSessionOwnerIds(sessionRows);
+  const sessionIds = getSessionIds(sessionRows);
+  const courseIds = getCourseIds(sessionRows);
+
+  const { data: profiles, error: profilesError } = ownerIds.length
+    ? await supabase.from("profiles").select("id, full_name").in("id", ownerIds)
+    : { data: [], error: null };
+
+  const { data: sessionCourses, error: sessionCoursesError } = courseIds.length
+    ? await supabase.from("courses").select("id, course_code").in("id", courseIds)
+    : { data: [], error: null };
+
+  const { data: rsvps, error: rsvpsError } = sessionIds.length
+    ? await supabase.from("rsvps").select("session_id").in("session_id", sessionIds)
+    : { data: [], error: null };
+
+  if (profilesError || rsvpsError || sessionCoursesError) {
+    return (
+      <div>
+        <p>Error while loading sessions and courses</p>
+        <pre>{JSON.stringify({ profilesError, rsvpsError, sessionCoursesError }, null, 2)}</pre>
+      </div>
+    );
+  }
+
   return (
     <SessionsDashboard
       courses={courses ?? []}
-      sessions={sessions ?? []}
+      sessions={enrichSessionRows(
+        sessionRows,
+        profiles ?? [],
+        rsvps ?? [],
+        sessionCourses ?? []
+      )}
     />
   );
 }

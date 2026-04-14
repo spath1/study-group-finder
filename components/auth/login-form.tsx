@@ -6,10 +6,7 @@ import { useState } from "react";
 import { GraduationCap, Mail, Lock } from "lucide-react";
 import Link from "next/link";
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+export function LoginForm(props: React.ComponentPropsWithoutRef<"div">) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -20,9 +17,10 @@ export function LoginForm({
     e.preventDefault();
     const supabase = createClient();
     setError(null);
+    const normalizedEmail = email.trim().toLowerCase();
 
     // Validate GMU email
-    if (!email.endsWith("@gmu.edu")) {
+    if (!normalizedEmail.endsWith("@gmu.edu")) {
       setError("Email must be a valid GMU email (ex: student@gmu.edu)");
       return; // stop login if invalid
     }
@@ -32,7 +30,7 @@ export function LoginForm({
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
-        email,
+        email: normalizedEmail,
         password,
       });
       if (error) throw error;
@@ -42,6 +40,29 @@ export function LoginForm({
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handlePasswordReset = async () => {
+    const supabase = createClient();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail.endsWith("@gmu.edu")) {
+      setError("Enter your GMU email before resetting your password.");
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      normalizedEmail,
+      {
+        redirectTo: `${window.location.origin}/auth/profile`,
+      }
+    );
+
+    setError(
+      error
+        ? error.message
+        : "Password reset instructions have been sent to your email."
+    );
   };
 
   return (
@@ -102,9 +123,13 @@ export function LoginForm({
 
             {/* Forgot Password Link */}
             <div className="flex justify-end mb-4">
-              <a href="#" className="text-sm text-primary hover:underline">
+              <button
+                type="button"
+                onClick={handlePasswordReset}
+                className="text-sm text-primary hover:underline"
+              >
                 Forgot password?
-              </a>
+              </button>
             </div>
 
             {/* Error Message */}
@@ -123,7 +148,7 @@ export function LoginForm({
 
           {/* Sign Up Link */}
           <p className="text-center text-sm text-muted-foreground mt-6">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/auth/sign-up" className="text-primary hover:underline">Create an account</Link>
           </p>
         </div>
