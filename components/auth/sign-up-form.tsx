@@ -118,19 +118,9 @@ export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/confirm`,
-          // data: {
-          //   full_name: fullName,
-          //   email: normalizedEmail,
-          //   major,
-          //   current_courses: cleanedCourses,
-          //   bio,
-          //   is_professor: "student",
-          //   profile_picture_url: publicUrl || null,
-          // },
         },
       });
 
-      console.log(data);
       if (signUpError) throw signUpError;
 
       const { error: profileError } = await supabase.from("profiles").insert({
@@ -142,7 +132,6 @@ export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
       });
 
       // technically a signup could happen and then profile fails but this is a toy project
-      console.log(profileError);
       if (profileError) throw profileError;
 
       router.push("/auth/sign-up-success");

@@ -14,28 +14,6 @@ export type CreateSessionState = {
     errors: Record<string, string>
 };
 
-/*
- email: normalizedEmail,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/confirm`,
-          data: {
-            full_name: fullName,
-            email: normalizedEmail,
-            major,
-            current_courses: cleanedCourses,
-            bio,
-            is_professor: "student",
-            profile_picture_url: publicUrl || null,
-          },
-        },
-        */
-
-export type SignUpState = {
-    inputs: z.infer<typeof signUpSchema>,
-    errors: Record<string, string>
-}
-
 const MAX_STUDY_NOTE_SIZE = 2 * 1024 * 1024;
 const STUDY_NOTE_TYPES = new Set([
     "text/plain",
