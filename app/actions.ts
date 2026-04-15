@@ -14,6 +14,73 @@ export type CreateSessionState = {
     errors: Record<string, string>
 };
 
+const MAX_STUDY_NOTE_SIZE = 2 * 1024 * 1024;
+const STUDY_NOTE_TYPES = new Set([
+    "text/plain",
+    "text/markdown",
+    "application/pdf",
+]);
+
+function getSafeFileName(name: string) {
+    return name.replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+
+function getStudyNoteFiles(formData: FormData) {
+    return formData
+        .getAll("study_notes")
+        .filter((value): value is File => value instanceof File && value.size > 0);
+}
+
+async function uploadStudyNotes(
+    sessionId: string,
+    userId: string,
+    files: File[]
+) {
+    const supabase = await createClient();
+
+    for (const file of files) {
+        if (file.size > MAX_STUDY_NOTE_SIZE) {
+            return { error: `${file.name} is larger than 2 MB.` };
+        }
+
+        if (!STUDY_NOTE_TYPES.has(file.type)) {
+            return { error: `${file.name} must be a TXT, Markdown, or PDF file.` };
+        }
+
+        const fileName = getSafeFileName(file.name);
+        const filePath = `${sessionId}/${userId}-${Date.now()}-${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+            .from("study-notes")
+            .upload(filePath, file);
+
+        if (uploadError) {
+            return { error: uploadError.message };
+        }
+
+        const { data: publicUrlData } = supabase.storage
+            .from("study-notes")
+            .getPublicUrl(filePath);
+
+        const { error: metadataError } = await supabase
+            .from("file_metadata")
+            .insert({
+                session_id: sessionId,
+                uploaded_by: userId,
+                file_name: file.name,
+                file_path: filePath,
+                file_url: publicUrlData.publicUrl,
+                file_type: file.type,
+            });
+
+        if (metadataError) {
+            return { error: metadataError.message };
+        }
+    }
+
+    return { error: null };
+}
+
 export async function createSession(_prevState: CreateSessionState, formData: FormData): Promise<CreateSessionState> {
     const inputs = {
         title: formData.get("title") as z.infer<typeof createSessionSchema.shape.title>,
@@ -43,7 +110,9 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
         return { inputs, errors: {} }
     }
 
-    const { error } = await supabase.from("study_sessions").insert({
+    const { data: sessionData, error } = await supabase
+        .from("study_sessions")
+        .insert({
         course_id: validatedFields.data.course_id,
         title: validatedFields.data.title,
         description: validatedFields.data.description,
@@ -54,9 +123,25 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
         max_capacity: validatedFields.data.max_capacity,
         created_by: authData.user.id
     })
+        .select("id")
+        .single();
 
-    if (error) {
-        return { inputs, errors: { form: error.message } };
+    if (error || !sessionData) {
+        return {
+            inputs,
+            errors: { form: error?.message ?? "Failed to create session." },
+        };
+    }
+
+    const notes = getStudyNoteFiles(formData);
+    const uploadResult = await uploadStudyNotes(
+        sessionData.id,
+        authData.user.id,
+        notes
+    );
+
+    if (uploadResult.error) {
+        return { inputs, errors: { form: `Session created, but notes failed to upload: ${uploadResult.error}` } };
     }
 
     revalidatePath("/sessions");
@@ -137,4 +222,26 @@ export async function deleteSession(sessionId: string) {
     revalidatePath("/sessions");
     revalidatePath("/sessions/mine");
     redirect("/sessions");
+}
+
+export async function uploadSessionNotes(sessionId: string, formData: FormData) {
+    const supabase = await createClient();
+    const { data, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !data.user) {
+        redirect("/auth/login");
+    }
+
+    const files = getStudyNoteFiles(formData);
+    if (!files.length) {
+        return { error: "Choose at least one file to upload." };
+    }
+
+    const result = await uploadStudyNotes(sessionId, data.user.id, files);
+    if (result.error) {
+        return result;
+    }
+
+    revalidatePath(`/sessions/${sessionId}`);
+    return { error: null };
 }
