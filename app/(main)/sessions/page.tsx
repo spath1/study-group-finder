@@ -37,7 +37,7 @@ export default async function SessionsPage() {
   const courseIds = getCourseIds(sessionRows);
 
   const { data: profiles, error: profilesError } = ownerIds.length
-    ? await supabase.from("profiles").select("id, full_name").in("id", ownerIds)
+    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ownerIds)
     : { data: [], error: null };
 
   const { data: sessionCourses, error: sessionCoursesError } = courseIds.length
