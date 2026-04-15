@@ -160,6 +160,23 @@ export function CreateSessionForm(props: { courses: CourseOption[] }) {
             <p className="text-red-500 text-sm mt-1">{state.errors?.max_capacity}</p>
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-foreground mb-2">
+              Study Notes
+            </label>
+            <input
+              id="study_notes"
+              name="study_notes"
+              type="file"
+              multiple
+              accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+              className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+            />
+            <p className="text-muted-foreground text-sm mt-1">
+              Upload optional TXT, Markdown, or PDF files up to 2 MB each.
+            </p>
+          </div>
+
           <div className="flex gap-4 pt-6 border-t border-border">
             <button
               type="submit"

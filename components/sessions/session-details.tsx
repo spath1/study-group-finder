@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSession, leaveSession, rsvpToSession } from "@/app/actions";
+import {
+  deleteSession,
+  leaveSession,
+  rsvpToSession,
+  uploadSessionNotes,
+} from "@/app/actions";
 import { createClient } from "@/lib/supabase/client";
 import {
   DisplaySession,
@@ -16,11 +21,22 @@ interface SessionDetailsProps {
   sessionId: string;
 }
 
+type SessionFile = {
+  id: string;
+  file_name: string | null;
+  file_url: string | null;
+  file_type: string | null;
+  created_at: string | null;
+};
+
 export function SessionDetails({ sessionId }: SessionDetailsProps) {
   const router = useRouter();
   const [session, setSession] = useState<DisplaySession | null>(null);
+  const [sessionFiles, setSessionFiles] = useState<SessionFile[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUploadingFiles, setIsUploadingFiles] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,6 +79,14 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
           enrichSessionRows([row], profiles ?? [], rsvps ?? [], courses ?? [])[0]
         )
       );
+
+      const { data: files } = await supabase
+        .from("file_metadata")
+        .select("id, file_name, file_url, file_type, created_at")
+        .eq("session_id", sessionId)
+        .order("created_at", { ascending: false });
+
+      setSessionFiles(files ?? []);
       setIsLoading(false);
     };
 
@@ -113,6 +137,44 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
       return;
     }
     router.refresh();
+  };
+
+  const reloadSessionFiles = async () => {
+    const supabase = createClient();
+    const { data } = await supabase
+      .from("file_metadata")
+      .select("id, file_name, file_url, file_type, created_at")
+      .eq("session_id", session.id)
+      .order("created_at", { ascending: false });
+
+    setSessionFiles(data ?? []);
+  };
+
+  const handleFileUpload = async () => {
+    if (!selectedFiles.length) {
+      setErrorMessage("Choose at least one file to upload.");
+      return;
+    }
+
+    setErrorMessage(null);
+    setIsUploadingFiles(true);
+
+    const formData = new FormData();
+    for (const file of selectedFiles) {
+      formData.append("study_notes", file);
+    }
+
+    const result = await uploadSessionNotes(session.id, formData);
+    if (result?.error) {
+      setErrorMessage(result.error);
+      setIsUploadingFiles(false);
+      return;
+    }
+
+    setSelectedFiles([]);
+    await reloadSessionFiles();
+    router.refresh();
+    setIsUploadingFiles(false);
   };
 
   return (
@@ -210,6 +272,62 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
               </button>
             </>
           )}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl border border-border p-8 shadow-sm space-y-4 mt-6">
+        <div>
+          <h3 className="text-xl font-semibold text-foreground">
+            Study Notes
+          </h3>
+          <p className="text-muted-foreground text-sm mt-1">
+            Upload and view small TXT, Markdown, or PDF files for this session.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {sessionFiles.length ? (
+            sessionFiles.map((file) => (
+              <a
+                key={file.id}
+                href={file.file_url ?? "#"}
+                target="_blank"
+                rel="noreferrer"
+                className="block border border-border rounded-lg px-4 py-3 hover:bg-muted transition-colors"
+              >
+                <span className="font-medium text-foreground">
+                  {file.file_name ?? "Study note"}
+                </span>
+                {file.file_type && (
+                  <span className="block text-sm text-muted-foreground">
+                    {file.file_type}
+                  </span>
+                )}
+              </a>
+            ))
+          ) : (
+            <p className="text-muted-foreground">No study notes uploaded yet.</p>
+          )}
+        </div>
+
+        <div className="pt-4 border-t border-border space-y-3">
+          <input
+            type="file"
+            multiple
+            accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf"
+            onChange={(event) =>
+              setSelectedFiles(Array.from(event.target.files ?? []))
+            }
+            className="w-full px-4 py-3 bg-input-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+          />
+          <button
+            type="button"
+            onClick={handleFileUpload}
+            disabled={isUploadingFiles}
+            className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors shadow-md disabled:opacity-60"
+          >
+            {isUploadingFiles ? "Uploading..." : "Upload Study Notes"}
+          </button>
         </div>
       </div>
     </div>

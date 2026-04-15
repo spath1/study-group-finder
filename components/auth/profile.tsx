@@ -5,6 +5,7 @@ import {
   Edit2,
   GraduationCap,
   Mail,
+  Upload,
 } from "lucide-react";
 import Image from "next/image";
 import React from "react";
@@ -37,6 +38,9 @@ export function ProfilePage() {
 
   const [profile, setProfile] = React.useState<ProfileRow | null>(null);
   const [enrolledCourses, setEnrolledCourses] = React.useState<EnrolledCourse[]>([]);
+  const [profilePhoto, setProfilePhoto] = React.useState<File | null>(null);
+  const [photoError, setPhotoError] = React.useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = React.useState(false);
   const [authEmail, setAuthEmail] = React.useState("");
   const [bio, setBio] = React.useState("");
   const [passwords, setPasswords] = React.useState({
@@ -119,6 +123,48 @@ export function ProfilePage() {
     setIsEditing(false);
   };
 
+  const handleProfilePhotoUpload = async () => {
+    if (!profile || !profilePhoto) return;
+
+    setPhotoError(null);
+    setIsUploadingPhoto(true);
+
+    const fileExt = profilePhoto.name.split(".").pop();
+    const filePath = `${profile.id}-${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("profile-picture")
+      .upload(filePath, profilePhoto);
+
+    if (uploadError) {
+      setPhotoError(uploadError.message);
+      setIsUploadingPhoto(false);
+      return;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from("profile-picture")
+      .getPublicUrl(filePath);
+
+    const { error: profileError } = await supabase
+      .from("profiles")
+      .update({ profile_picture_url: publicUrlData.publicUrl })
+      .eq("id", profile.id);
+
+    if (profileError) {
+      setPhotoError(profileError.message);
+      setIsUploadingPhoto(false);
+      return;
+    }
+
+    setProfile({
+      ...profile,
+      profile_picture_url: publicUrlData.publicUrl,
+    });
+    setProfilePhoto(null);
+    setIsUploadingPhoto(false);
+  };
+
   const handlePasswordChange = async () => {
     if (!passwords.new || !passwords.confirm) {
       alert("Please fill out both password fields.");
@@ -192,6 +238,34 @@ export function ProfilePage() {
               <p className="text-muted-foreground text-sm mb-4">
                 {displayRole}
               </p>
+              <div className="w-full space-y-2">
+                <label className="flex items-center justify-center gap-2 px-4 py-2 border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors text-sm">
+                  <Upload className="w-4 h-4" />
+                  <span>{profilePhoto ? profilePhoto.name : "Choose photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      setProfilePhoto(event.target.files?.[0] ?? null);
+                      setPhotoError(null);
+                    }}
+                  />
+                </label>
+                {profilePhoto && (
+                  <button
+                    type="button"
+                    onClick={handleProfilePhotoUpload}
+                    disabled={isUploadingPhoto}
+                    className="w-full px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm disabled:opacity-60"
+                  >
+                    {isUploadingPhoto ? "Uploading..." : "Save Photo"}
+                  </button>
+                )}
+                {photoError && (
+                  <p className="text-red-500 text-sm">{photoError}</p>
+                )}
+              </div>
             </div>
 
             <div className="space-y-3 pt-6 border-t border-border">
