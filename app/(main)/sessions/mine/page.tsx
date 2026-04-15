@@ -41,9 +41,9 @@ export default async function MySessionsPage() {
   const { data: rsvpedSessions, error: rsvpedSessionsError } =
     rsvpedSessionIds.length
       ? await supabase
-          .from("study_sessions")
-          .select(getSessionSelect())
-          .in("id", rsvpedSessionIds)
+        .from("study_sessions")
+        .select(getSessionSelect())
+        .in("id", rsvpedSessionIds)
       : { data: [], error: null };
 
   if (createdError || rsvpError || rsvpedSessionsError) {
@@ -72,7 +72,7 @@ export default async function MySessionsPage() {
   const courseIds = getCourseIds(sessionRows);
 
   const { data: profiles, error: profilesError } = ownerIds.length
-    ? await supabase.from("profiles").select("id, full_name").in("id", ownerIds)
+    ? await supabase.from("profiles").select("user_id, full_name").in("user_id", ownerIds)
     : { data: [], error: null };
 
   const { data: courses, error: coursesError } = courseIds.length

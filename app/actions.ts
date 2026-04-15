@@ -31,6 +31,8 @@ function getStudyNoteFiles(formData: FormData) {
         .filter((value): value is File => value instanceof File && value.size > 0);
 }
 
+
+
 async function uploadStudyNotes(
     sessionId: string,
     userId: string,
@@ -113,16 +115,16 @@ export async function createSession(_prevState: CreateSessionState, formData: Fo
     const { data: sessionData, error } = await supabase
         .from("study_sessions")
         .insert({
-        course_id: validatedFields.data.course_id,
-        title: validatedFields.data.title,
-        description: validatedFields.data.description,
-        session_date: validatedFields.data.date,
-        start_time: validatedFields.data.start_time,
-        end_time: validatedFields.data.end_time,
-        location: validatedFields.data.location,
-        max_capacity: validatedFields.data.max_capacity,
-        created_by: authData.user.id
-    })
+            course_id: validatedFields.data.course_id,
+            title: validatedFields.data.title,
+            description: validatedFields.data.description,
+            session_date: validatedFields.data.date,
+            start_time: validatedFields.data.start_time,
+            end_time: validatedFields.data.end_time,
+            location: validatedFields.data.location,
+            max_capacity: validatedFields.data.max_capacity,
+            created_by: authData.user.id
+        })
         .select("id")
         .single();
 
@@ -214,6 +216,7 @@ export async function deleteSession(sessionId: string) {
         .delete()
         .eq("id", sessionId)
         .eq("created_by", data.user.id);
+
 
     if (error) {
         return { error: error.message };

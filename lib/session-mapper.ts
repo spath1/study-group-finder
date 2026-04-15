@@ -62,7 +62,7 @@ export function mapSession(row: JoinedSessionRow): DisplaySession {
 }
 
 export type ProfileLookupRow = {
-  id: string;
+  user_id: string;
   full_name: string | null;
 };
 
@@ -82,8 +82,9 @@ export function enrichSessionRows(
   courses: CourseLookupRow[] = []
 ) {
   const hostNames = new Map(
-    profiles.map((profile) => [profile.id, profile.full_name])
+    profiles.map((profile) => [profile.user_id, profile.full_name])
   );
+
   const courseCodes = new Map(
     courses.map((course) => [course.id, course.course_code])
   );

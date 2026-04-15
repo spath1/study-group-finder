@@ -12,7 +12,7 @@ import React from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type ProfileRow = {
-  id: string;
+  user_id: string;
   full_name: string | null;
   email: string | null;
   is_professor: string | null;
@@ -67,7 +67,7 @@ export function ProfilePage() {
       const { data: profileData, error: profileError } = await supabase
         .from("profiles")
         .select("*")
-        .eq("id", user.id)
+        .eq("user_id", user.id)
         .single();
 
       if (profileError || !profileData) {
@@ -109,7 +109,7 @@ export function ProfilePage() {
     const { error } = await supabase
       .from("profiles")
       .update({ bio })
-      .eq("id", profile.id);
+      .eq("user_id", profile.user_id);
 
     if (error) {
       alert("Failed to save bio.");
@@ -130,7 +130,7 @@ export function ProfilePage() {
     setIsUploadingPhoto(true);
 
     const fileExt = profilePhoto.name.split(".").pop();
-    const filePath = `${profile.id}-${Date.now()}.${fileExt}`;
+    const filePath = `${profile.user_id}-${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from("profile-picture")
@@ -149,7 +149,7 @@ export function ProfilePage() {
     const { error: profileError } = await supabase
       .from("profiles")
       .update({ profile_picture_url: publicUrlData.publicUrl })
-      .eq("id", profile.id);
+      .eq("user_id", profile.user_id);
 
     if (profileError) {
       setPhotoError(profileError.message);

@@ -66,7 +66,7 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
       const row = data as unknown as JoinedSessionRow;
       const [{ data: profiles }, { data: rsvps }, { data: courses }] = await Promise.all([
         row.created_by
-          ? supabase.from("profiles").select("id, full_name").eq("id", row.created_by)
+          ? supabase.from("profiles").select("user_id, full_name").eq("user_id", row.created_by)
           : Promise.resolve({ data: [] }),
         supabase.from("rsvps").select("session_id").eq("session_id", row.id),
         row.course_id

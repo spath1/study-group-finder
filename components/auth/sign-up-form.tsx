@@ -113,24 +113,26 @@ export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
         publicUrl = publicUrlData.publicUrl;
       }
 
-      const { error } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: normalizedEmail,
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/confirm`,
-          data: {
-            full_name: fullName,
-            email: normalizedEmail,
-            major,
-            current_courses: cleanedCourses,
-            bio,
-            is_professor: "student",
-            profile_picture_url: publicUrl || null,
-          },
         },
       });
 
-      if (error) throw error;
+      if (signUpError) throw signUpError;
+
+      const { error: profileError } = await supabase.from("profiles").insert({
+        user_id: data.user?.id,
+        full_name: fullName,
+        major,
+        bio,
+        profile_picture_url: publicUrl || null,
+      });
+
+      // technically a signup could happen and then profile fails but this is a toy project
+      if (profileError) throw profileError;
 
       router.push("/auth/sign-up-success");
     } catch (error: unknown) {
@@ -388,11 +390,10 @@ export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full py-3 rounded-xl shadow-md transition-colors ${
-                isLoading
-                  ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-primary text-primary-foreground hover:bg-primary/90"
-              }`}
+              className={`w-full py-3 rounded-xl shadow-md transition-colors ${isLoading
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-primary text-primary-foreground hover:bg-primary/90"
+                }`}
             >
               {isLoading ? "Signing Up..." : "Sign Up"}
             </button>
