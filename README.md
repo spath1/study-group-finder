@@ -20,7 +20,7 @@ Study Group Finder is a web app that helps students create, discover, and join s
 ## Setup
 
 ```bash
-  npm run install
+  npm install
 ```
 
 ## Run locally 

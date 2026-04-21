@@ -38,6 +38,7 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isUploadingFiles, setIsUploadingFiles] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -127,6 +128,8 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
       return;
     }
     router.refresh();
+    setMessage("Successfully joined the session!");
+    setTimeout(() => setMessage(null), 3000); // Clear message after 3 seconds
   };
 
   const handleLeave = async () => {
@@ -137,6 +140,8 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
       return;
     }
     router.refresh();
+    setMessage("Successfully left the session.");
+    setTimeout(() => setMessage(null), 3000); // Clear message after 3 seconds
   };
 
   const reloadSessionFiles = async () => {
@@ -243,6 +248,10 @@ export function SessionDetails({ sessionId }: SessionDetailsProps) {
               {session.attendees} / {session.maxAttendees || "unlimited"} attending
             </p>
           </div>
+        </div>
+        
+        <div>
+          {message}
         </div>
 
         <div className="flex gap-4 pt-6 border-t border-border">

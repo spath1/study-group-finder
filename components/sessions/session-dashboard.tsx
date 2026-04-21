@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { rsvpToSession } from "@/app/actions";
 import { SessionCard } from "@/components/sessions/session-card";
 import { DisplaySession, JoinedSessionRow, mapSession } from "@/lib/session-mapper";
+import { set } from "zod";
 
 type DbCourse = {
   id: string;
@@ -22,6 +23,7 @@ export function SessionsDashboard({
   const [selectedCourse, setSelectedCourse] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
   const mappedSessions: DisplaySession[] = useMemo(
     () => sessions.map(mapSession),
@@ -66,6 +68,8 @@ export function SessionsDashboard({
       return;
     }
     router.refresh();
+    setMessage("Successfully joined the session!");
+    setTimeout(() => setMessage(null), 3000); // Clear message after 3 seconds
   };
 
   return (
@@ -109,6 +113,10 @@ export function SessionsDashboard({
             <option value="evening">Evening (6 PM - 12 AM)</option>
           </select>
         </div>
+      </div>
+
+      <div className="mb-6">
+        {message}
       </div>
 
       {filteredSessions.length > 0 && (
