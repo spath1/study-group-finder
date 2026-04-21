@@ -362,7 +362,6 @@ export function SignUpForm(props: React.ComponentPropsWithoutRef<"div">) {
                     <span className="text-primary font-medium">
                       Click to upload
                     </span>{" "}
-                    or drag and drop
                   </span>
                   <input
                     type="file"
